@@ -1,0 +1,634 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Question Bank Management</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    padding: 20px;
+    color: #1e293b;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+.back-btn {
+    display: inline-block;
+    background: #475569;
+    color: white;
+    padding: 12px 18px;
+    text-decoration: none;
+    border-radius: 7px;
+    margin-bottom: 20px;
+}
+
+.header {
+    background: #172554;
+    color: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.header p {
+    margin-top: 8px;
+    color: #cbd5e1;
+}
+
+.box {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 12px #00000010;
+}
+
+h2 {
+    color: #172554;
+    margin-bottom: 20px;
+}
+
+.field {
+    margin-bottom: 15px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: bold;
+    color: #334155;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    color: white;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+.add-btn {
+    background: #2563eb;
+    margin-top: 15px;
+    min-width: 160px;
+}
+
+.cancel-btn {
+    background: #64748b;
+    margin-top: 15px;
+}
+
+.edit-btn {
+    background: #16a34a;
+    margin: 3px;
+}
+
+.delete-btn {
+    background: #dc2626;
+    margin: 3px;
+}
+
+.search {
+    max-width: 400px;
+    margin-bottom: 20px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+th, td {
+    padding: 13px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+}
+
+th {
+    background: #eff6ff;
+    color: #172554;
+}
+
+.message {
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+@media(max-width: 600px) {
+    body {
+        padding: 10px;
+    }
+
+    .box {
+        padding: 16px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .header {
+        padding: 20px;
+    }
+
+    .header h1 {
+        font-size: 23px;
+    }
+
+    .add-btn, .cancel-btn {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<a href="admin-dashboard.html" class="back-btn">
+← Back to Dashboard
+</a>
+
+<div class="header">
+    <h1>Question Bank Management</h1>
+    <p>Add, edit, search and manage examination questions.</p>
+</div>
+
+<div class="box">
+
+<h2 id="formTitle">Add New Question</h2>
+
+<form id="questionForm">
+
+    <div class="field">
+        <label>Subject</label>
+        <input type="text" id="subject"
+        placeholder="Example: Java Programming" required>
+    </div>
+
+    <div class="field">
+        <label>Question</label>
+        <textarea id="question"
+        placeholder="Enter your question here..."
+        required></textarea>
+    </div>
+
+    <div class="form-grid">
+
+        <div class="field">
+            <label>Option A</label>
+            <input type="text" id="optionA" required>
+        </div>
+
+        <div class="field">
+            <label>Option B</label>
+            <input type="text" id="optionB" required>
+        </div>
+
+        <div class="field">
+            <label>Option C</label>
+            <input type="text" id="optionC" required>
+        </div>
+
+        <div class="field">
+            <label>Option D</label>
+            <input type="text" id="optionD" required>
+        </div>
+
+        <div class="field">
+            <label>Correct Answer</label>
+            <select id="correctAnswer" required>
+                <option value="">Select Correct Answer</option>
+                <option value="A">Option A</option>
+                <option value="B">Option B</option>
+                <option value="C">Option C</option>
+                <option value="D">Option D</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label>Marks</label>
+            <input type="number" id="marks"
+            min="1" value="1" required>
+        </div>
+
+    </div>
+
+    <button type="submit" id="submitBtn" class="add-btn">
+        + Add Question
+    </button>
+
+    <button type="button" id="cancelBtn"
+    class="cancel-btn" hidden>
+        Cancel Edit
+    </button>
+
+    <p id="message" class="message"></p>
+
+</form>
+</div>
+
+<div class="box">
+
+<h2>All Questions</h2>
+
+<input type="text" id="searchQuestion"
+class="search"
+placeholder="Search by subject or question...">
+
+<div class="table-wrapper">
+<table>
+
+<thead>
+<tr>
+    <th>Subject</th>
+    <th>Question</th>
+    <th>Correct Answer</th>
+    <th>Marks</th>
+    <th>Actions</th>
+</tr>
+</thead>
+
+<tbody id="questionTable"></tbody>
+
+</table>
+</div>
+
+</div>
+</div>
+
+<script>
+
+const API_URL = "http://localhost:5000/api/questions";
+const adminToken = localStorage.getItem("adminToken");
+const teacherToken = localStorage.getItem("teacherToken");
+
+const token = adminToken || teacherToken;
+
+if (!token) {
+    alert("Please login first!");
+    window.location.replace("index.html");
+}
+
+function getHeaders() {
+    return {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+    };
+}
+
+let questions = [];
+let editId = null;
+
+const form = document.getElementById("questionForm");
+const message = document.getElementById("message");
+
+
+// LOAD QUESTIONS FROM MYSQL
+
+async function loadQuestions() {
+
+    try {
+
+        const response = await fetch(API_URL, {
+    headers: getHeaders()
+     });
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Failed to load questions");
+        }
+
+        questions = result.data || [];
+
+        displayQuestions();
+
+    } catch (error) {
+
+        console.error(error);
+
+        message.textContent = error.message;
+        message.style.color = "#dc2626";
+    }
+}
+
+
+// DISPLAY QUESTIONS
+
+function displayQuestions(data = questions) {
+
+    const table = document.getElementById("questionTable");
+
+    table.innerHTML = "";
+
+    if (data.length === 0) {
+
+        table.innerHTML = `
+            <tr>
+                <td colspan="5">No questions found.</td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    data.forEach(q => {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            q.subject,
+            q.question,
+            "Option " + q.correct_answer,
+            q.marks
+        ];
+
+        values.forEach(value => {
+
+            const cell = document.createElement("td");
+
+            cell.textContent = value ?? "";
+
+            row.appendChild(cell);
+        });
+
+        const actions = document.createElement("td");
+
+        const edit = document.createElement("button");
+
+        edit.type = "button";
+        edit.textContent = "Edit";
+        edit.className = "edit-btn";
+
+        edit.onclick = () => editQuestion(q);
+
+        const remove = document.createElement("button");
+
+        remove.type = "button";
+        remove.textContent = "Delete";
+        remove.className = "delete-btn";
+
+        remove.onclick = () => deleteQuestion(q.id);
+
+        actions.append(edit, remove);
+
+        row.appendChild(actions);
+
+        table.appendChild(row);
+    });
+}
+
+
+// ADD OR UPDATE QUESTION
+
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const questionData = {
+
+        subject: document.getElementById("subject").value.trim(),
+
+        question: document.getElementById("question").value.trim(),
+
+        optionA: document.getElementById("optionA").value.trim(),
+
+        optionB: document.getElementById("optionB").value.trim(),
+
+        optionC: document.getElementById("optionC").value.trim(),
+
+        optionD: document.getElementById("optionD").value.trim(),
+
+        correctAnswer: document.getElementById("correctAnswer").value,
+
+        marks: Number(document.getElementById("marks").value)
+    };
+
+
+    if (!questionData.subject ||
+        !questionData.question ||
+        !questionData.optionA ||
+        !questionData.optionB ||
+        !questionData.optionC ||
+        !questionData.optionD ||
+        !questionData.correctAnswer ||
+        questionData.marks < 1) {
+
+        message.textContent = "Please fill all fields correctly.";
+
+        message.style.color = "#dc2626";
+
+        return;
+    }
+
+
+    try {
+
+        const url = editId
+            ? `${API_URL}/${editId}`
+            : API_URL;
+
+        const method = editId ? "PUT" : "POST";
+
+
+        const response = await fetch(url, {
+
+            method: method,
+
+            headers: getHeaders(),
+
+            body: JSON.stringify(questionData)
+        });
+
+
+        const result = await response.json();
+
+
+        if (!response.ok || !result.success) {
+
+            throw new Error(result.message || "Operation failed");
+        }
+
+
+        message.textContent = result.message;
+
+        message.style.color = "#15803d";
+
+        resetForm();
+
+        await loadQuestions();
+
+
+    } catch (error) {
+
+        message.textContent = error.message;
+
+        message.style.color = "#dc2626";
+    }
+
+});
+
+
+// EDIT QUESTION
+
+function editQuestion(q) {
+
+    document.getElementById("subject").value = q.subject;
+
+    document.getElementById("question").value = q.question;
+
+    document.getElementById("optionA").value = q.option_a;
+
+    document.getElementById("optionB").value = q.option_b;
+
+    document.getElementById("optionC").value = q.option_c;
+
+    document.getElementById("optionD").value = q.option_d;
+
+    document.getElementById("correctAnswer").value = q.correct_answer;
+
+    document.getElementById("marks").value = q.marks;
+
+    editId = q.id;
+
+    document.getElementById("formTitle").textContent = "Edit Question";
+
+    document.getElementById("submitBtn").textContent = "Update Question";
+
+    document.getElementById("cancelBtn").hidden = false;
+
+    message.textContent = "";
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+
+// DELETE QUESTION
+
+async function deleteQuestion(id) {
+
+    if (!confirm("Are you sure you want to delete this question?")) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(`${API_URL}/${id}`, {
+    method: "DELETE",
+    headers: getHeaders()
+});
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Delete failed");
+        }
+
+        message.textContent = result.message;
+
+        message.style.color = "#15803d";
+
+        await loadQuestions();
+
+    } catch (error) {
+
+        message.textContent = error.message;
+
+        message.style.color = "#dc2626";
+    }
+}
+
+
+// RESET FORM
+
+function resetForm() {
+
+    form.reset();
+
+    editId = null;
+
+    document.getElementById("formTitle").textContent = "Add New Question";
+
+    document.getElementById("submitBtn").textContent = "+ Add Question";
+
+    document.getElementById("cancelBtn").hidden = true;
+}
+
+
+// CANCEL EDIT
+
+document.getElementById("cancelBtn").addEventListener("click", resetForm);
+
+
+// SEARCH QUESTIONS
+
+document.getElementById("searchQuestion").addEventListener("input", function() {
+
+    const value = this.value.toLowerCase();
+
+    const filtered = questions.filter(q =>
+
+        String(q.subject || "").toLowerCase().includes(value) ||
+
+        String(q.question || "").toLowerCase().includes(value)
+    );
+
+    displayQuestions(filtered);
+});
+
+
+// INITIAL LOAD
+
+loadQuestions();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,443 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Management | College Exam Portal</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background: #172554;
+    color: white;
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+    background: #2563eb;
+    padding: 10px 15px;
+    border-radius: 6px;
+}
+
+.container {
+    max-width: 1150px;
+    margin: 30px auto;
+    padding: 15px;
+}
+
+h1 {
+    color: #172554;
+    margin-bottom: 20px;
+}
+
+.form-box, .table-box {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 15px #00000010;
+}
+
+.form-box h2, .table-box h2 {
+    margin-bottom: 20px;
+    color: #172554;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.field label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.field input, .field select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    outline: none;
+}
+
+.field input:focus, .field select:focus {
+    border-color: #2563eb;
+}
+
+button {
+    border: none;
+    padding: 11px 17px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    color: white;
+}
+
+.add-btn {
+    background: #2563eb;
+    margin-top: 20px;
+}
+
+.edit-btn {
+    background: #d97706;
+    margin-right: 5px;
+}
+
+.delete-btn {
+    background: #dc2626;
+}
+
+.search {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    margin-bottom: 18px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 800px;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+    background: #f8fafc;
+}
+
+.empty {
+    text-align: center;
+    padding: 25px;
+    color: #64748b;
+}
+
+.message {
+    margin-top: 15px;
+    color: #15803d;
+    font-weight: bold;
+}
+
+@media(max-width: 600px) {
+    header {
+        padding: 15px;
+        flex-wrap: wrap;
+    }
+
+    header h2 {
+        font-size: 18px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-box, .table-box {
+        padding: 17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>👨‍🏫 Teacher Management</h2>
+    <a href="admin-dashboard.html">Back to Admin</a>
+</header>
+
+<main class="container">
+
+    <h1>Manage Teachers</h1>
+
+    <section class="form-box">
+        <h2 id="formTitle">Add New Teacher</h2>
+
+        <form id="teacherForm">
+
+            <div class="form-grid">
+
+                <div class="field">
+                    <label>Teacher Name</label>
+                    <input type="text" id="name" required>
+                </div>
+
+                <div class="field">
+                    <label>Teacher ID</label>
+                    <input type="text" id="teacherId" required>
+                </div>
+
+                <div class="field">
+                    <label>Email Address</label>
+                    <input type="email" id="email" required>
+                </div>
+
+                <div class="field">
+                    <label>Mobile Number</label>
+                    <input type="tel" id="mobile"
+                    pattern="[0-9]{10}" maxlength="10" required>
+                </div>
+
+                <div class="field">
+                    <label>Department</label>
+                    <select id="department" required>
+                        <option value="">Select Department</option>
+                        <option>Computer Science</option>
+                        <option>Management</option>
+                        <option>Commerce</option>
+                        <option>Science</option>
+                        <option>Arts</option>
+                        <option>Engineering</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Subject</label>
+                    <input type="text" id="subject" required
+                    placeholder="Enter subject">
+                </div>
+
+            </div>
+
+            <button type="submit" class="add-btn" id="saveBtn">
+                Add Teacher
+            </button>
+
+            <button type="button" id="cancelBtn"
+            class="delete-btn" style="display:none;"
+            onclick="cancelEdit()">
+                Cancel
+            </button>
+
+            <p class="message" id="message"></p>
+
+        </form>
+    </section>
+
+    <section class="table-box">
+        <h2>Teacher Records</h2>
+
+        <input type="text" class="search"
+        id="searchInput"
+        placeholder="Search by name, ID, email, department or subject...">
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Teacher ID</th>
+                        <th>Email</th>
+                        <th>Mobile</th>
+                        <th>Department</th>
+                        <th>Subject</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="teacherList"></tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<script>
+let teachers = JSON.parse(
+    localStorage.getItem("collegeTeachers") || "[]"
+);
+
+let editingId = null;
+
+const form = document.getElementById("teacherForm");
+
+function saveData() {
+    localStorage.setItem("collegeTeachers", JSON.stringify(teachers));
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+function showTeachers(search = "") {
+    const list = document.getElementById("teacherList");
+
+    const filtered = teachers.filter(teacher => {
+        const text = [
+            teacher.name,
+            teacher.teacherId,
+            teacher.email,
+            teacher.mobile,
+            teacher.department,
+            teacher.subject
+        ].join(" ").toLowerCase();
+
+        return text.includes(search.toLowerCase());
+    });
+
+    if (filtered.length === 0) {
+        list.innerHTML = `
+            <tr>
+                <td colspan="7" class="empty">No teacher records found.</td>
+            </tr>
+        `;
+        return;
+    }
+
+    list.innerHTML = filtered.map(teacher => `
+        <tr>
+            <td>${escapeHTML(teacher.name)}</td>
+            <td>${escapeHTML(teacher.teacherId)}</td>
+            <td>${escapeHTML(teacher.email)}</td>
+            <td>${escapeHTML(teacher.mobile)}</td>
+            <td>${escapeHTML(teacher.department)}</td>
+            <td>${escapeHTML(teacher.subject)}</td>
+            <td>
+                <button class="edit-btn"
+                onclick="editTeacher('${teacher.id}')">Edit</button>
+
+                <button class="delete-btn"
+                onclick="deleteTeacher('${teacher.id}')">Delete</button>
+            </td>
+        </tr>
+    `).join("");
+}
+
+form.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const teacher = {
+        id: editingId || String(Date.now()),
+        name: document.getElementById("name").value.trim(),
+        teacherId: document.getElementById("teacherId").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        mobile: document.getElementById("mobile").value.trim(),
+        department: document.getElementById("department").value,
+        subject: document.getElementById("subject").value.trim()
+    };
+
+    const duplicate = teachers.some(item =>
+        item.id !== editingId &&
+        (item.teacherId.toLowerCase() === teacher.teacherId.toLowerCase() ||
+         item.email.toLowerCase() === teacher.email.toLowerCase())
+    );
+
+    if (duplicate) {
+        document.getElementById("message").textContent =
+            "Teacher ID or Email already exists!";
+        return;
+    }
+
+    if (editingId) {
+        teachers = teachers.map(item =>
+            item.id === editingId ? teacher : item
+        );
+
+        document.getElementById("message").textContent =
+            "Teacher updated successfully!";
+    } else {
+        teachers.push(teacher);
+
+        document.getElementById("message").textContent =
+            "Teacher added successfully!";
+    }
+
+    saveData();
+    form.reset();
+    editingId = null;
+    resetForm();
+    showTeachers();
+});
+
+function editTeacher(id) {
+    const teacher = teachers.find(item => item.id === id);
+
+    if (!teacher) return;
+
+    editingId = id;
+
+    document.getElementById("name").value = teacher.name;
+    document.getElementById("teacherId").value = teacher.teacherId;
+    document.getElementById("email").value = teacher.email;
+    document.getElementById("mobile").value = teacher.mobile;
+    document.getElementById("department").value = teacher.department;
+    document.getElementById("subject").value = teacher.subject;
+
+    document.getElementById("formTitle").textContent = "Edit Teacher";
+    document.getElementById("saveBtn").textContent = "Update Teacher";
+    document.getElementById("cancelBtn").style.display = "inline-block";
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function deleteTeacher(id) {
+    if (!confirm("Are you sure you want to delete this teacher?")) {
+        return;
+    }
+
+    teachers = teachers.filter(item => item.id !== id);
+    saveData();
+
+    showTeachers(document.getElementById("searchInput").value);
+
+    document.getElementById("message").textContent =
+        "Teacher deleted successfully!";
+}
+
+function cancelEdit() {
+    editingId = null;
+    form.reset();
+    resetForm();
+}
+
+function resetForm() {
+    document.getElementById("formTitle").textContent = "Add New Teacher";
+    document.getElementById("saveBtn").textContent = "Add Teacher";
+    document.getElementById("cancelBtn").style.display = "none";
+}
+
+document.getElementById("searchInput").addEventListener("input", function() {
+    showTeachers(this.value);
+});
+
+showTeachers();
+</script>
+
+</body>
+</html>

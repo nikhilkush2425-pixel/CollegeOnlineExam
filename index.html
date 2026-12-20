@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102b60">
+
+    <title>College Online Examination System</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="navbar">
+
+    <a href="#" class="logo">
+        🎓 College<span>Exam</span>
+    </a>
+
+    <button class="menu-toggle" id="menuToggle"
+        aria-label="Toggle navigation"
+        aria-expanded="false">
+        ☰
+    </button>
+
+    <nav id="navMenu">
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#exams">Examinations</a>
+        <a href="#contact">Contact</a>
+        <a href="#login" class="mobile-login">Student Login</a>
+    </nav>
+
+    <a href="#login" class="login-btn desktop-login">
+        Student Login
+    </a>
+
+</header>
+
+<main>
+
+<section class="hero" id="home">
+
+    <div class="hero-content">
+
+        <span class="tagline">
+            WELCOME TO OUR COLLEGE PORTAL
+        </span>
+
+        <h1>
+            College Online
+            <span>Examination System</span>
+        </h1>
+
+        <p>
+            A smart, secure and modern online examination
+            platform for students, teachers and administrators.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="#login" class="primary-btn">
+                Start Examination
+            </a>
+
+            <a href="#about" class="secondary-btn">
+                Learn More
+            </a>
+        </div>
+
+    </div>
+
+    <div class="hero-card">
+
+        <div class="cap">🎓</div>
+
+        <h2>Online Exam Portal</h2>
+
+        <p>Learn. Practice. Achieve.</p>
+
+        <div class="stats">
+
+            <div>
+                <h3>100%</h3>
+                <small>Digital</small>
+            </div>
+
+            <div>
+                <h3>24/7</h3>
+                <small>Access</small>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+<section class="features" id="about">
+
+    <div class="section-heading">
+        <span>OUR FEATURES</span>
+        <h2>Why Choose Our Portal?</h2>
+        <p>Everything you need for online examinations.</p>
+    </div>
+
+    <div class="feature-grid">
+
+        <!-- Card 1 -->
+        <div class="feature-box">
+            <div class="feature-icon">📝</div>
+            <h3>Online Exams</h3>
+            <p>Attend examinations online with ease.</p>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="feature-box">
+            <div class="feature-icon">⏱️</div>
+            <h3>Smart Timer</h3>
+            <p>Time-based examination system.</p>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="feature-box">
+            <div class="feature-icon">📊</div>
+            <h3>Instant Results</h3>
+            <p>Check your examination results.</p>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="feature-box">
+            <div class="feature-icon">🔒</div>
+            <h3>Secure System</h3>
+            <p>Protected student examination access.</p>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="feature-box teacher-feature">
+            <div class="feature-icon">👨‍🏫</div>
+            <h3>Teacher Portal</h3>
+            <p>Manage subjects and add MCQ questions.</p>
+
+            <div class="teacher-buttons">
+                <a href="teacher-login.html" class="primary-btn">
+                    Teacher Login
+                </a>
+
+                <a href="teacher-register.html" class="secondary-btn">
+                    Register Now
+                </a>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<section class="exam-section" id="exams">
+
+    <div class="section-heading">
+        <span>EXAMINATION</span>
+        <h2>Explore Our Examination Portal</h2>
+        <p>Access your academic examination information.</p>
+    </div>
+
+    <div class="exam-card">
+
+        <div class="exam-icon">📚</div>
+
+        <div>
+            <h3>Online Examination</h3>
+            <p>Login to view your available examinations.</p>
+        </div>
+
+        <a href="#login" class="primary-btn">
+            Get Started
+        </a>
+
+    </div>
+
+</section>
+
+<section class="login-section" id="login">
+
+    <div class="login-card">
+
+        <div class="login-icon">👨‍🎓</div>
+
+        <h2>Student Login</h2>
+
+        <p>Login to access your examination dashboard.</p>
+
+        <form id="loginForm">
+
+            <label for="studentId">Email Address</label>
+
+<input
+    type="email"
+    id="studentId"
+    placeholder="Enter Registered Email"
+    required
+>
+
+            <label for="password">Password</label>
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter Password"
+                required
+            >
+
+            <button type="submit">
+                Login Now
+            </button>
+
+            <p id="loginMessage" aria-live="polite"></p>
+            
+            <p style="margin-top: 15px; text-align: center;">
+    New Student?
+    <a href="register.html"
+       style="color: #2563eb; font-weight: bold;">
+        Create Account
+    </a>
+</p>
+
+        </form>
+
+    </div>
+
+</section>
+
+</main>
+<footer id="contact">
+
+    <h3>🎓 College Online Examination System</h3>
+
+    <p>Smart Education | Smart Examination</p>
+
+    <p>© 2026 All Rights Reserved.</p>
+
+    <p>Powered by Nexora Technologies</p>
+
+    <p>Developed by Nikhil Kushwaha</p>
+     <!-- Admin Login Link -->
+    <p class="admin-access">
+        <a href="admin-login.html">
+            🔐 Admin Login
+        </a>
+    </p>
+
+</footer>
+
+<script src="script.js"></script>
+
+</body>
+</html>

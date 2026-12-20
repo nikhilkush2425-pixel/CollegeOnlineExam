@@ -1,0 +1,241 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Registration | College Exam</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px 15px;
+            background: linear-gradient(135deg, #102b60, #2563eb, #6366f1);
+        }
+
+        .register-box {
+            width: 100%;
+            max-width: 480px;
+            background: white;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 45px;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #172554;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            color: #172554;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 17px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #2563eb;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #1746a2;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0f2f75;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            line-height: 2;
+        }
+
+        a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        @media(max-width: 480px) {
+            .register-box {
+                padding: 25px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="register-box">
+
+        <div class="logo">👨‍🏫</div>
+
+        <h2>Teacher Registration</h2>
+
+        <p class="subtitle">
+            Create Your Teacher Account
+        </p>
+
+        <form id="teacherRegisterForm">
+
+            <label>Teacher Name</label>
+            <input type="text" id="name" placeholder="Enter full name" required>
+
+            <label>Email Address</label>
+            <input type="email" id="email" placeholder="Enter email" required>
+
+            <label>Password</label>
+            <input type="password" id="password" placeholder="Create password" required minlength="6">
+
+            <label>Teacher ID</label>
+            <input type="text" id="teacherId" placeholder="Enter teacher ID" required>
+
+            <label>Department</label>
+            <input type="text" id="department" placeholder="Enter department" required>
+
+            <label>Subject</label>
+            <input type="text" id="subject" placeholder="Enter subject" required>
+
+            <button type="submit" id="registerButton">
+                Register as Teacher
+            </button>
+
+            <p id="message"></p>
+
+        </form>
+
+        <div class="links">
+            Already registered?
+            <a href="teacher-login.html">Login Here</a>
+
+            <br>
+
+            <a href="index.html">← Back to Home</a>
+        </div>
+
+    </div>
+
+    <script>
+        document.getElementById("teacherRegisterForm")
+        .addEventListener("submit", async function(e) {
+
+            e.preventDefault();
+
+            const message = document.getElementById("message");
+            const button = document.getElementById("registerButton");
+
+            const teacherData = {
+                name: document.getElementById("name").value.trim(),
+                email: document.getElementById("email").value.trim(),
+                password: document.getElementById("password").value,
+                role: "teacher",
+                teacher_id: document.getElementById("teacherId").value.trim(),
+                department: document.getElementById("department").value.trim(),
+                subject: document.getElementById("subject").value.trim()
+            };
+
+            message.style.color = "#2563eb";
+            message.innerText = "Registering teacher...";
+
+            button.disabled = true;
+
+            try {
+
+                const response = await fetch(
+                    "http://localhost:5000/api/auth/register",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(teacherData)
+                    }
+                );
+
+                const data = await response.json();
+                console.log("REGISTRATION RESPONSE:", data);
+alert(JSON.stringify(data, null, 2));
+
+                if (response.ok && data.success) {
+
+                    message.style.color = "green";
+                    message.innerText = "Teacher Registration Successful!";
+
+                    document.getElementById("teacherRegisterForm").reset();
+
+                } else {
+
+                    message.style.color = "red";
+                    message.innerText =
+                        data.message || "Registration Failed!";
+
+                }
+
+            } catch (error) {
+
+                message.style.color = "red";
+                message.innerText = "Backend connection failed!";
+
+            } finally {
+
+                button.disabled = false;
+
+            }
+
+        });
+    </script>
+
+</body>
+</html>

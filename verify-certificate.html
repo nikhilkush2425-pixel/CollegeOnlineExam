@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Certificate Verification | College Exam Portal</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f172a, #1e40af);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.container {
+    background: white;
+    width: 100%;
+    max-width: 520px;
+    padding: 35px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+}
+
+.icon {
+    font-size: 55px;
+    margin-bottom: 15px;
+}
+
+h1 {
+    color: #1e3a8a;
+    font-size: 27px;
+    margin-bottom: 12px;
+}
+
+p {
+    color: #64748b;
+    line-height: 1.6;
+    margin-bottom: 22px;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 15px;
+    margin-bottom: 15px;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background: #1d4ed8;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1e40af;
+}
+
+#verificationResult {
+    display: none;
+    margin-top: 22px;
+    padding: 18px;
+    border-radius: 9px;
+    text-align: left;
+}
+
+.valid {
+    display: block !important;
+    background: #dcfce7;
+    color: #166534;
+}
+
+.invalid {
+    display: block !important;
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.back {
+    display: inline-block;
+    margin-top: 22px;
+    color: #1d4ed8;
+    text-decoration: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="icon">🎓</div>
+
+    <h1>Certificate Verification</h1>
+
+    <p>
+        Verify the authenticity of a college examination certificate
+        using its unique certificate number.
+    </p>
+
+    <input
+        type="text"
+        id="certificateNumber"
+        placeholder="Enter Certificate Number"
+    >
+
+    <button onclick="verifyCertificate()">
+        Verify Certificate
+    </button>
+
+    <div id="verificationResult"></div>
+
+    <a href="index.html" class="back">← Back to Home</a>
+
+</div>
+
+
+<script>
+async function verifyCertificate() {
+    const number = document.getElementById("certificateNumber").value.trim();
+    const result = document.getElementById("verificationResult");
+
+    result.className = "";
+    result.style.display = "block";
+
+    if (!number) {
+        result.classList.add("invalid");
+        result.textContent = "Please enter a certificate number.";
+        return;
+    }
+
+    result.textContent = "Verifying certificate...";
+
+    try {
+        const response = await fetch(
+            "http://localhost:5000/api/certificate/verify/" +
+            encodeURIComponent(number)
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Certificate is invalid.");
+        }
+
+        const certificate = data.data;
+
+        result.className = "valid";
+
+        result.innerHTML = `
+            <h3>✓ Certificate Verified Successfully</h3>
+            <p><strong>Certificate No:</strong> ${certificate.certificateNo}</p>
+            <p><strong>Student Name:</strong> ${certificate.student_name}</p>
+            <p><strong>Roll Number:</strong> ${certificate.roll_number}</p>
+            <p><strong>Course:</strong> ${certificate.course}</p>
+            <p><strong>Examination:</strong> ${certificate.exam_name}</p>
+            <p><strong>Subject:</strong> ${certificate.subject}</p>
+            <p><strong>Marks:</strong> ${certificate.obtained_marks} / ${certificate.total_marks}</p>
+            <p><strong>Percentage:</strong> ${Number(certificate.percentage).toFixed(2)}%</p>
+            <p><strong>Status:</strong> ${certificate.result_status}</p>
+        `;
+
+    } catch (error) {
+        result.className = "invalid";
+        result.textContent = error.message;
+    }
+}
+</script>
+
+
+</body>
+</html>

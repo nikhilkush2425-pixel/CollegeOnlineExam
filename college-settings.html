@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>College Settings | Admin Panel</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f1f5f9;color:#1e293b}
+header{background:#172554;color:white;padding:20px 6%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header a{color:white;background:#2563eb;padding:10px 15px;border-radius:6px;text-decoration:none}
+.container{max-width:850px;margin:35px auto;padding:15px}
+.card{background:white;padding:28px;border-radius:12px;box-shadow:0 4px 18px #00000010}
+h2{margin-bottom:8px}
+.subtitle{color:#64748b;margin-bottom:25px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.field label{display:block;font-weight:bold;margin-bottom:8px}
+.field input,.field textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:7px;font-size:15px}
+.field textarea{resize:vertical;min-height:85px}
+.full{grid-column:1/-1}
+button{background:#2563eb;color:white;border:0;padding:13px 22px;border-radius:7px;cursor:pointer;font-size:15px;margin-top:20px}
+button:hover{background:#1d4ed8}
+#message{margin-top:15px;font-weight:bold}
+.logo-preview{width:90px;height:90px;object-fit:contain;border:1px solid #ddd;border-radius:8px;margin-top:10px;display:none}
+@media(max-width:600px){.container{margin:15px auto}.card{padding:20px}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}button{width:100%}}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>Admin Panel - College Settings</h2>
+    <a href="admin-dashboard.html">← Dashboard</a>
+</header>
+
+<div class="container">
+<div class="card">
+
+<h2>College Information</h2>
+<p class="subtitle">Manage your college details and branding.</p>
+
+<form id="collegeForm">
+<div class="form-grid">
+
+<div class="field full">
+<label>College Name *</label>
+<input type="text" id="collegeName" required placeholder="Enter College Name">
+</div>
+
+<div class="field full">
+<label>College Address</label>
+<textarea id="collegeAddress" placeholder="Enter complete college address"></textarea>
+</div>
+
+<div class="field">
+<label>College Email</label>
+<input type="email" id="collegeEmail" placeholder="college@example.com">
+</div>
+
+<div class="field">
+<label>College Phone</label>
+<input type="tel" id="collegePhone" maxlength="10" pattern="[0-9]{10}" placeholder="10 digit mobile number">
+</div>
+
+<div class="field full">
+<label>College Website</label>
+<input type="url" id="collegeWebsite" placeholder="https://example.com">
+</div>
+
+<div class="field full">
+<label>College Logo</label>
+<input type="file" id="collegeLogo" accept="image/*">
+<img id="logoPreview" class="logo-preview" alt="College Logo Preview">
+</div>
+
+</div>
+
+<button type="submit">Save College Settings</button>
+<p id="message"></p>
+
+</form>
+</div>
+</div>
+
+<script>
+const form = document.getElementById("collegeForm");
+const logoInput = document.getElementById("collegeLogo");
+const logoPreview = document.getElementById("logoPreview");
+let logoData = "";
+
+function loadSettings(){
+    const data = JSON.parse(localStorage.getItem("collegeSettings") || "{}");
+
+    document.getElementById("collegeName").value = data.collegeName || "";
+    document.getElementById("collegeAddress").value = data.collegeAddress || "";
+    document.getElementById("collegeEmail").value = data.collegeEmail || "";
+    document.getElementById("collegePhone").value = data.collegePhone || "";
+    document.getElementById("collegeWebsite").value = data.collegeWebsite || "";
+
+    logoData = data.collegeLogo || "";
+
+    if(logoData){
+        logoPreview.src = logoData;
+        logoPreview.style.display = "block";
+    }
+}
+
+logoInput.addEventListener("change",function(){
+    const file = this.files[0];
+
+    if(!file) return;
+
+    if(!file.type.startsWith("image/")){
+        alert("Please select an image file.");
+        this.value = "";
+        return;
+    }
+
+    if(file.size > 1024 * 1024){
+        alert("Logo size must be less than 1 MB.");
+        this.value = "";
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(event){
+        logoData = event.target.result;
+        logoPreview.src = logoData;
+        logoPreview.style.display = "block";
+    };
+
+    reader.readAsDataURL(file);
+});
+
+form.addEventListener("submit",function(event){
+    event.preventDefault();
+
+    const settings = {
+        collegeName: document.getElementById("collegeName").value.trim(),
+        collegeAddress: document.getElementById("collegeAddress").value.trim(),
+        collegeEmail: document.getElementById("collegeEmail").value.trim(),
+        collegePhone: document.getElementById("collegePhone").value.trim(),
+        collegeWebsite: document.getElementById("collegeWebsite").value.trim(),
+        collegeLogo: logoData
+    };
+
+    localStorage.setItem("collegeSettings",JSON.stringify(settings));
+
+    document.getElementById("message").style.color = "green";
+    document.getElementById("message").textContent =
+        "College settings saved successfully!";
+});
+
+loadSettings();
+</script>
+
+</body>
+</html>

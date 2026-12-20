@@ -1,0 +1,459 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notice Management | College Exam System</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    padding: 20px;
+    color: #1e293b;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+.header {
+    background: #172554;
+    color: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    margin-bottom: 8px;
+}
+
+.back-btn {
+    display: inline-block;
+    background: #475569;
+    color: white;
+    padding: 12px 18px;
+    text-decoration: none;
+    border-radius: 7px;
+    margin-bottom: 20px;
+}
+
+.box {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 12px #00000010;
+}
+
+h2 {
+    color: #172554;
+    margin-bottom: 20px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.field {
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: bold;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+button {
+    padding: 11px 18px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    color: white;
+    background: #2563eb;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+.edit-btn {
+    background: #16a34a;
+    margin: 3px;
+}
+
+.delete-btn {
+    background: #dc2626;
+    margin: 3px;
+}
+
+.search {
+    max-width: 400px;
+    margin-bottom: 20px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 13px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+    background: #eff6ff;
+    color: #172554;
+}
+
+@media(max-width: 600px) {
+    body {
+        padding: 10px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .box {
+        padding: 17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<a href="admin-dashboard.html" class="back-btn">
+← Back to Dashboard
+</a>
+
+<div class="header">
+    <h1>📢 Notice & Announcement Management</h1>
+    <p>Create and manage college announcements.</p>
+</div>
+
+<div class="box">
+
+<h2 id="formTitle">Publish New Notice</h2>
+
+<form id="noticeForm">
+
+<div class="field">
+    <label>Notice Title</label>
+    <input type="text" id="noticeTitle"
+    placeholder="Enter notice title" required>
+</div>
+
+<div class="field">
+    <label>Notice Description</label>
+    <textarea id="noticeDescription"
+    placeholder="Write complete notice details..." required></textarea>
+</div>
+
+<div class="form-grid">
+
+<div class="field">
+    <label>Notice Category</label>
+    <select id="noticeCategory" required>
+        <option value="">Select Category</option>
+        <option>General</option>
+        <option>Examination</option>
+        <option>Holiday</option>
+        <option>Admission</option>
+        <option>Event</option>
+        <option>Important</option>
+    </select>
+</div>
+
+<div class="field">
+    <label>Notice For</label>
+    <select id="noticeFor" required>
+        <option value="">Select Audience</option>
+        <option>All</option>
+        <option>Students</option>
+        <option>Teachers</option>
+    </select>
+</div>
+
+<div class="field">
+    <label>Publish Date</label>
+    <input type="date" id="publishDate" required>
+</div>
+
+<div class="field">
+    <label>Expiry Date</label>
+    <input type="date" id="expiryDate">
+</div>
+
+</div>
+
+<button type="submit" id="submitBtn">Publish Notice</button>
+
+<button type="button" id="cancelBtn"
+style="display:none;background:#64748b"
+onclick="resetForm()">Cancel Edit</button>
+
+</form>
+
+</div>
+
+<div class="box">
+
+<h2>📋 All Published Notices</h2>
+
+<input type="text" id="searchNotice"
+class="search"
+placeholder="Search notices...">
+
+<div class="table-wrapper">
+
+<table>
+
+<thead>
+<tr>
+<th>Title</th>
+<th>Category</th>
+<th>Notice For</th>
+<th>Publish Date</th>
+<th>Expiry Date</th>
+<th>Actions</th>
+</tr>
+</thead>
+
+<tbody id="noticeTable"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let notices = [];
+
+try {
+    const saved = JSON.parse(
+        localStorage.getItem("collegeNotices") || "[]"
+    );
+
+    notices = Array.isArray(saved) ? saved : [];
+
+} catch {
+    notices = [];
+}
+
+let editIndex = -1;
+
+const form = document.getElementById("noticeForm");
+
+function saveNotices() {
+    localStorage.setItem(
+        "collegeNotices",
+        JSON.stringify(notices)
+    );
+}
+
+function displayNotices(data = notices) {
+
+    const table = document.getElementById("noticeTable");
+    table.innerHTML = "";
+
+    if (data.length === 0) {
+        table.innerHTML =
+        `<tr><td colspan="6">No notices found.</td></tr>`;
+        return;
+    }
+
+    data.forEach(notice => {
+
+        const index = notices.indexOf(notice);
+
+        const row = document.createElement("tr");
+
+        const values = [
+            notice.title,
+            notice.category,
+            notice.noticeFor,
+            notice.publishDate,
+            notice.expiryDate || "No expiry"
+        ];
+
+        values.forEach(value => {
+
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+
+        });
+
+        const actions = document.createElement("td");
+
+        const edit = document.createElement("button");
+        edit.textContent = "Edit";
+        edit.className = "edit-btn";
+        edit.onclick = () => editNotice(index);
+
+        const remove = document.createElement("button");
+        remove.textContent = "Delete";
+        remove.className = "delete-btn";
+        remove.onclick = () => deleteNotice(index);
+
+        actions.append(edit, remove);
+        row.appendChild(actions);
+
+        table.appendChild(row);
+
+    });
+
+}
+
+form.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const title = document.getElementById("noticeTitle").value.trim();
+    const description = document.getElementById("noticeDescription").value.trim();
+    const publishDate = document.getElementById("publishDate").value;
+    const expiryDate = document.getElementById("expiryDate").value;
+
+    if (expiryDate && expiryDate < publishDate) {
+        alert("Expiry date cannot be before publish date.");
+        return;
+    }
+
+    const notice = {
+        id: editIndex === -1
+            ? Date.now().toString()
+            : notices[editIndex].id,
+        title,
+        description,
+        category: document.getElementById("noticeCategory").value,
+        noticeFor: document.getElementById("noticeFor").value,
+        publishDate,
+        expiryDate
+    };
+
+    if (editIndex === -1) {
+        notices.unshift(notice);
+        alert("Notice published successfully!");
+    } else {
+        notices[editIndex] = notice;
+        alert("Notice updated successfully!");
+    }
+
+    saveNotices();
+    resetForm();
+    displayNotices();
+
+});
+
+function editNotice(index) {
+
+    const notice = notices[index];
+
+    document.getElementById("noticeTitle").value = notice.title;
+    document.getElementById("noticeDescription").value = notice.description;
+    document.getElementById("noticeCategory").value = notice.category;
+    document.getElementById("noticeFor").value = notice.noticeFor;
+    document.getElementById("publishDate").value = notice.publishDate;
+    document.getElementById("expiryDate").value = notice.expiryDate || "";
+
+    editIndex = index;
+
+    document.getElementById("formTitle").textContent = "Edit Notice";
+    document.getElementById("submitBtn").textContent = "Update Notice";
+    document.getElementById("cancelBtn").style.display = "inline-block";
+
+    window.scrollTo({top: 0, behavior: "smooth"});
+
+}
+
+function deleteNotice(index) {
+
+    if (confirm("Are you sure you want to delete this notice?")) {
+
+        notices.splice(index, 1);
+
+        saveNotices();
+        displayNotices();
+
+        alert("Notice deleted successfully!");
+
+    }
+
+}
+
+function resetForm() {
+
+    form.reset();
+    editIndex = -1;
+
+    document.getElementById("formTitle").textContent = "Publish New Notice";
+    document.getElementById("submitBtn").textContent = "Publish Notice";
+    document.getElementById("cancelBtn").style.display = "none";
+
+}
+
+document.getElementById("searchNotice").addEventListener(
+    "input",
+    function() {
+
+        const value = this.value.toLowerCase();
+
+        const filtered = notices.filter(notice =>
+            notice.title.toLowerCase().includes(value) ||
+            notice.category.toLowerCase().includes(value) ||
+            notice.description.toLowerCase().includes(value)
+        );
+
+        displayNotices(filtered);
+
+    }
+);
+
+displayNotices();
+
+</script>
+
+</body>
+</html>

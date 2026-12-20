@@ -1,0 +1,440 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Student Examination History</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #1e293b;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+.header {
+    background: #172554;
+    color: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    margin-bottom: 8px;
+}
+
+.back-btn {
+    display: inline-block;
+    background: #475569;
+    color: white;
+    padding: 12px 18px;
+    text-decoration: none;
+    border-radius: 7px;
+    margin-bottom: 20px;
+}
+
+.profile {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 12px #00000010;
+}
+
+.profile h2 {
+    color: #172554;
+    margin-bottom: 15px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #00000010;
+}
+
+.card h3 {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 12px;
+}
+
+.card p {
+    font-size: 27px;
+    font-weight: bold;
+    color: #2563eb;
+}
+
+.history {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #00000010;
+}
+
+.history h2 {
+    color: #172554;
+    margin-bottom: 20px;
+}
+
+.search {
+    width: 100%;
+    max-width: 350px;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    margin-bottom: 20px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 14px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+}
+
+th {
+    background: #eff6ff;
+    color: #172554;
+}
+
+.pass {
+    background: #dcfce7;
+    color: #166534;
+    padding: 6px 12px;
+    border-radius: 20px;
+}
+
+.fail {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 6px 12px;
+    border-radius: 20px;
+}
+
+.print-btn {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 7px;
+    margin-top: 20px;
+    cursor: pointer;
+}
+
+@media(max-width: 750px) {
+    body {
+        padding: 10px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .history, .profile {
+        padding: 17px;
+    }
+}
+
+@media(max-width: 400px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media print {
+    .back-btn, .search, .print-btn {
+        display: none;
+    }
+
+    body {
+        background: white;
+        padding: 0;
+    }
+
+    .card, .history, .profile {
+        box-shadow: none;
+        border: 1px solid #ddd;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<a href="student-dashboard.html" class="back-btn">
+← Back to Dashboard
+</a>
+
+<div class="header">
+    <h1>📊 Examination History</h1>
+    <p>View your previous examination performance and results.</p>
+</div>
+
+<div class="profile">
+
+<h2>👤 Student Information</h2>
+
+<p><b>Name:</b> <span id="studentName">Loading...</span></p>
+<br>
+<p><b>Student ID:</b> STU2026001</p>
+<br>
+<p><b>Course:</b> BCA</p>
+<br>
+<p><b>Department:</b> Computer Science</p>
+
+</div>
+
+<div class="stats">
+
+<div class="card">
+<h3>Total Exams</h3>
+<p id="totalExams">0</p>
+</div>
+
+<div class="card">
+<h3>Passed Exams</h3>
+<p id="passedExams">0</p>
+</div>
+
+<div class="card">
+<h3>Failed Exams</h3>
+<p id="failedExams">0</p>
+</div>
+
+<div class="card">
+<h3>Average Percentage</h3>
+<p id="averagePercentage">0%</p>
+</div>
+
+</div>
+
+<div class="history">
+
+<h2>📚 My Result History</h2>
+
+<input type="text" id="search"
+class="search"
+placeholder="Search by subject...">
+
+<div class="table-wrapper">
+
+<table>
+
+<thead>
+<tr>
+<th>Exam Name</th>
+<th>Subject</th>
+<th>Total Marks</th>
+<th>Obtained Marks</th>
+<th>Percentage</th>
+<th>Status</th>
+</tr>
+</thead>
+
+<tbody id="historyTable"></tbody>
+
+</table>
+
+</div>
+
+<button class="print-btn" onclick="window.print()">
+Print / Save Result History
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+
+
+let historyData = [];
+
+const API_URL = "http://localhost:5000/api/results";
+
+// Get logged-in student information
+const studentUser = JSON.parse(
+    localStorage.getItem("user") || "null"
+);
+
+document.getElementById("studentName").textContent =
+    studentUser?.name || "Student Name";
+
+
+// Load actual examination history from database
+async function loadHistory() {
+    try {
+        const token = localStorage.getItem("studentToken");
+
+        if (!token) {
+            throw new Error("Student login token missing. Please login again.");
+        }
+
+        const response = await fetch(API_URL, {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + token
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to load results.");
+        }
+
+        historyData = Array.isArray(data.data) ? data.data : [];
+
+        updateStats();
+        displayHistory();
+
+    } catch (error) {
+        console.error("History Loading Error:", error);
+
+        document.getElementById("historyTable").innerHTML =
+            `<tr><td colspan="6">${error.message}</td></tr>`;
+    }
+}
+
+// Calculate percentage
+function getPercentage(exam) {
+    return Number(exam.percentage || 0);
+}
+
+// Get result status from database
+function getStatus(exam) {
+    return String(exam.result_status || "Pending");
+}
+
+// Update statistics
+function updateStats() {
+
+    const total = historyData.length;
+
+    const passed = historyData.filter(
+        exam => getStatus(exam).toLowerCase() === "pass"
+    ).length;
+
+    const failed = historyData.filter(
+        exam => getStatus(exam).toLowerCase() === "fail"
+    ).length;
+
+    const average = total > 0
+        ? historyData.reduce(
+            (sum, exam) => sum + getPercentage(exam), 0
+        ) / total
+        : 0;
+
+    document.getElementById("totalExams").textContent = total;
+    document.getElementById("passedExams").textContent = passed;
+    document.getElementById("failedExams").textContent = failed;
+
+    document.getElementById("averagePercentage").textContent =
+        average.toFixed(1) + "%";
+}
+
+// Display exam history
+function displayHistory(data = historyData) {
+
+    const table = document.getElementById("historyTable");
+
+    table.innerHTML = "";
+
+    if (data.length === 0) {
+        table.innerHTML =
+            `<tr><td colspan="6">No examination history found.</td></tr>`;
+        return;
+    }
+
+    data.forEach(exam => {
+
+        const percentage = getPercentage(exam);
+        const status = getStatus(exam);
+
+        const row = document.createElement("tr");
+
+        const values = [
+            exam.exam_name || "N/A",
+            exam.subject || "N/A",
+            exam.total_marks,
+            exam.obtained_marks,
+            percentage.toFixed(1) + "%"
+        ];
+
+        values.forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        const statusCell = document.createElement("td");
+        const badge = document.createElement("span");
+
+        badge.textContent = status;
+        badge.className =
+            status.toLowerCase() === "pass" ? "pass" : "fail";
+
+        statusCell.appendChild(badge);
+        row.appendChild(statusCell);
+
+        table.appendChild(row);
+    });
+}
+
+// Search history
+document.getElementById("search").addEventListener(
+    "input",
+    function() {
+
+        const value = this.value.toLowerCase();
+
+        const filtered = historyData.filter(exam =>
+            (exam.subject || "").toLowerCase().includes(value) ||
+            (exam.exam_name || "").toLowerCase().includes(value)
+        );
+
+        displayHistory(filtered);
+    }
+);
+
+loadHistory();
+</script>
+
+</body>
+</html>

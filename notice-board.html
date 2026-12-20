@@ -1,0 +1,333 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Notice Board</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 22px 6%;
+        }
+
+        header h1 {
+            font-size: 26px;
+        }
+
+        header p {
+            margin-top: 7px;
+            color: #cbd5e1;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 18px;
+        }
+
+        .topbar {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            box-shadow: 0 3px 12px #0000000d;
+        }
+
+        select, input {
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        input {
+            width: 100%;
+            margin-top: 18px;
+        }
+
+        .notice-list {
+            margin-top: 22px;
+            display: grid;
+            gap: 18px;
+        }
+
+        .notice {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            border-left: 5px solid #2563eb;
+            box-shadow: 0 3px 12px #0000000d;
+        }
+
+        .notice h3 {
+            margin-bottom: 10px;
+            color: #172554;
+        }
+
+        .notice p {
+            line-height: 1.6;
+            margin-bottom: 10px;
+            color: #475569;
+        }
+
+        .category {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        .notice small {
+            color: #64748b;
+        }
+
+        .notice button {
+            display: block;
+            margin-top: 15px;
+            padding: 10px 16px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .notice button:hover {
+            background: #1d4ed8;
+        }
+
+        .empty {
+            background: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px;
+            color: #64748b;
+        }
+
+        .details {
+            display: none;
+            background: white;
+            padding: 22px;
+            margin-top: 20px;
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .details button {
+            margin-top: 15px;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            background: #172554;
+            color: white;
+            cursor: pointer;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            color: #1d4ed8;
+            text-decoration: none;
+        }
+
+        @media(max-width: 600px) {
+            header h1 {
+                font-size: 21px;
+            }
+
+            .topbar {
+                align-items: stretch;
+            }
+
+            select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>📢 College Notice Board</h1>
+    <p>Latest College Announcements & Updates</p>
+</header>
+
+<div class="container">
+
+    <div class="topbar">
+        <h2>Latest Notices</h2>
+
+        <select id="audience">
+            <option value="Students">Student View</option>
+            <option value="Teachers">Teacher View</option>
+        </select>
+    </div>
+
+    <input
+        type="text"
+        id="searchNotice"
+        placeholder="Search notices by title, category or description..."
+    >
+
+    <div class="notice-list" id="noticeList"></div>
+
+    <div class="details" id="noticeDetails">
+        <h2 id="detailTitle"></h2>
+        <p id="detailCategory"></p>
+        <p id="detailDescription"></p>
+        <p id="detailDate"></p>
+        <button onclick="closeDetails()">Close</button>
+    </div>
+
+    <a href="index.html" class="back">← Back to Home</a>
+
+</div>
+
+<script>
+    const noticeList = document.getElementById("noticeList");
+    const audience = document.getElementById("audience");
+    const searchNotice = document.getElementById("searchNotice");
+
+    let allNotices = [];
+
+    function loadNotices() {
+        try {
+            allNotices = JSON.parse(
+                localStorage.getItem("collegeNotices") || "[]"
+            );
+
+            if (!Array.isArray(allNotices)) {
+                allNotices = [];
+            }
+        } catch (error) {
+            allNotices = [];
+        }
+
+        displayNotices();
+    }
+
+    function displayNotices() {
+        noticeList.replaceChildren();
+
+        const today = new Date().toLocaleDateString("en-CA");
+        const selectedAudience = audience.value;
+        const search = searchNotice.value.toLowerCase().trim();
+
+        const filtered = allNotices.filter(notice => {
+            const publishDate = notice.publishDate || "";
+            const expiryDate = notice.expiryDate || "";
+
+            const isPublished = !publishDate || publishDate <= today;
+            const isNotExpired = !expiryDate || expiryDate >= today;
+
+            const isAudience =
+                notice.noticeFor === "All" ||
+                notice.noticeFor === selectedAudience;
+
+            const searchableText = [
+                notice.title,
+                notice.description,
+                notice.category
+            ].join(" ").toLowerCase();
+
+            return isPublished &&
+                   isNotExpired &&
+                   isAudience &&
+                   searchableText.includes(search);
+        });
+
+        if (filtered.length === 0) {
+            const message = document.createElement("div");
+            message.className = "empty";
+            message.textContent = "No notices available right now.";
+            noticeList.appendChild(message);
+            return;
+        }
+
+        filtered.sort((a, b) =>
+            (b.publishDate || "").localeCompare(a.publishDate || "")
+        );
+
+        filtered.forEach(notice => {
+            const card = document.createElement("div");
+            card.className = "notice";
+
+            const title = document.createElement("h3");
+            title.textContent = notice.title || "Untitled Notice";
+
+            const category = document.createElement("span");
+            category.className = "category";
+            category.textContent = notice.category || "General";
+
+            const description = document.createElement("p");
+            description.textContent = notice.description || "";
+
+            const date = document.createElement("small");
+            date.textContent = "Published: " +
+                (notice.publishDate || "Not specified");
+
+            const button = document.createElement("button");
+            button.textContent = "Read Full Notice";
+            button.addEventListener("click", () => showDetails(notice));
+
+            card.append(category, title, description, date, button);
+            noticeList.appendChild(card);
+        });
+    }
+
+    function showDetails(notice) {
+        document.getElementById("detailTitle").textContent =
+            notice.title || "Notice Details";
+
+        document.getElementById("detailCategory").textContent =
+            "Category: " + (notice.category || "General");
+
+        document.getElementById("detailDescription").textContent =
+            notice.description || "";
+
+        document.getElementById("detailDate").textContent =
+            "Published: " + (notice.publishDate || "Not specified") +
+            " | Expires: " + (notice.expiryDate || "No expiry date");
+
+        document.getElementById("noticeDetails").style.display = "block";
+
+        document.getElementById("noticeDetails").scrollIntoView({
+            behavior: "smooth"
+        });
+    }
+
+    function closeDetails() {
+        document.getElementById("noticeDetails").style.display = "none";
+    }
+
+    audience.addEventListener("change", displayNotices);
+    searchNotice.addEventListener("input", displayNotices);
+
+    loadNotices();
+</script>
+
+</body>
+</html>

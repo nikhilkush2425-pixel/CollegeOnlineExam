@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | College Examination</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #10234f, #2563eb, #7c3aed);
+            padding: 20px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            padding: 40px 30px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+        }
+
+        .icon {
+            text-align: center;
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #10234f;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 28px;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 7px;
+            color: #334155;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px #dbeafe;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        #loginMessage {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-card">
+
+        <div class="icon">🛡️</div>
+
+        <h2>Admin Login</h2>
+
+        <p class="subtitle">
+            College Online Examination System
+        </p>
+
+        <form id="adminLoginForm">
+
+            <label for="adminEmail">Admin Email</label>
+            <input
+                type="email"
+                id="adminEmail"
+                placeholder="Enter admin email"
+                required
+            >
+
+            <label for="adminPassword">Password</label>
+            <input
+                type="password"
+                id="adminPassword"
+                placeholder="Enter admin password"
+                required
+            >
+
+            <button type="submit">Login as Admin</button>
+
+            <p id="loginMessage"></p>
+
+        </form>
+
+        <a href="index.html" class="back-link">
+            ← Back to Website
+        </a>
+
+    </div>
+
+
+<script>
+document.getElementById("adminLoginForm").addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const email = document.getElementById("adminEmail").value.trim();
+    const password = document.getElementById("adminPassword").value;
+    const message = document.getElementById("loginMessage");
+    const button = this.querySelector("button[type='submit']");
+
+    message.style.color = "#2563eb";
+    message.innerText = "Checking admin details...";
+
+    button.disabled = true;
+    button.innerText = "Please wait...";
+
+    try {
+
+        const response = await fetch("http://localhost:5000/api/auth/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                email: email,
+                password: password,
+                role: "admin"
+            })
+        });
+
+        const data = await response.json();
+        console.log("API RESPONSE:", data);
+console.log("TOKEN AVAILABLE:", !!data.token);
+console.log("USER ROLE:", data.user?.role);
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Admin login failed");
+        }
+
+        if (!data.user || data.user.role !== "admin" || !data.token) {
+            throw new Error("Admin details or login token missing!");
+        }
+
+        localStorage.setItem("adminUser", JSON.stringify(data.user));
+        localStorage.setItem("adminToken", data.token);
+
+        localStorage.removeItem("teacherUser");
+        localStorage.removeItem("teacherToken");
+        localStorage.removeItem("teacherProfile");
+
+        message.style.color = "green";
+        message.innerText = "Admin Login Successful!";
+
+        window.location.href = "admin-dashboard.html";
+
+    } catch (error) {
+
+        message.style.color = "red";
+        message.innerText = error.message;
+
+        console.error("Admin Login Error:", error);
+
+    } finally {
+
+        button.disabled = false;
+        button.innerText = "Login as Admin";
+
+    }
+
+});
+</script>
+
+</body>
+</html>

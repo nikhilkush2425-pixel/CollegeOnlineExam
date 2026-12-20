@@ -1,0 +1,873 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Examination | College Exam Portal</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background: #172554;
+    color: white;
+    padding: 15px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.college-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.college-brand img {
+    width: 55px;
+    height: 55px;
+    object-fit: contain;
+    background: white;
+    border-radius: 8px;
+    padding: 4px;
+}
+
+.college-brand h2 {
+    font-size: 20px;
+}
+
+.college-brand p {
+    font-size: 12px;
+    color: #cbd5e1;
+    margin-top: 5px;
+}
+
+.timer {
+    background: #dc2626;
+    padding: 10px 16px;
+    border-radius: 7px;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 15px;
+    display: grid;
+    grid-template-columns: 1fr 250px;
+    gap: 20px;
+}
+
+.exam-box, .question-panel, .message-box {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px #00000010;
+}
+
+.exam-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 25px;
+    color: #64748b;
+    flex-wrap: wrap;
+}
+
+.question {
+    font-size: 21px;
+    font-weight: bold;
+    margin-bottom: 25px;
+    line-height: 1.5;
+}
+
+.option {
+    display: block;
+    border: 1px solid #cbd5e1;
+    padding: 15px;
+    margin: 12px 0;
+    border-radius: 8px;
+    cursor: pointer;
+    line-height: 1.5;
+}
+
+.option:hover {
+    background: #eff6ff;
+    border-color: #2563eb;
+}
+
+.option input {
+    margin-right: 10px;
+}
+
+.buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 30px;
+}
+
+button {
+    border: none;
+    padding: 12px 20px;
+    border-radius: 7px;
+    cursor: pointer;
+    color: white;
+    background: #2563eb;
+    font-weight: bold;
+}
+
+button:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+.submit {
+    background: #16a34a;
+    width: 100%;
+    margin-top: 20px;
+}
+
+.question-panel h3 {
+    margin-bottom: 18px;
+}
+
+.palette {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 9px;
+}
+
+.palette button {
+    padding: 10px;
+    background: #cbd5e1;
+    color: #1e293b;
+}
+
+.palette button.current {
+    background: #2563eb;
+    color: white;
+}
+
+.palette button.answered {
+    background: #16a34a;
+    color: white;
+}
+
+.palette-info {
+    margin-top: 15px;
+    font-size: 12px;
+    color: #64748b;
+    line-height: 2;
+}
+
+.message-box {
+    max-width: 600px;
+    margin: 60px auto;
+    text-align: center;
+}
+
+.message-box h2 {
+    color: #172554;
+    margin-bottom: 15px;
+}
+
+.message-box p {
+    color: #64748b;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+@media(max-width: 750px) {
+    .container {
+        grid-template-columns: 1fr;
+        margin: 15px auto;
+    }
+
+    .exam-info {
+        flex-direction: column;
+    }
+
+    header {
+        padding: 15px;
+    }
+
+    .college-brand h2 {
+        font-size: 17px;
+    }
+
+    .question {
+        font-size: 18px;
+    }
+}
+
+@media(max-width: 400px) {
+    .exam-box, .question-panel {
+        padding: 17px;
+    }
+
+    .buttons button {
+        padding: 11px;
+        font-size: 12px;
+    }
+
+    .college-brand img {
+        width: 45px;
+        height: 45px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="college-brand">
+        <img id="collegeLogo" src="" alt="College Logo" style="display:none;">
+        <div>
+            <h2 id="collegeName">College Exam Portal</h2>
+            <p>Online Examination System</p>
+        </div>
+    </div>
+
+    <div class="timer">
+        Time: <span id="timer">00:00</span>
+    </div>
+</header>
+
+<div id="examContainer" class="container" style="display:none;">
+
+    <section class="exam-box">
+        <div class="exam-info">
+            <span id="examSubject">Subject: Loading...</span>
+            <span id="questionCount">Question 1</span>
+        </div>
+
+        <h3 id="examTitle" style="margin-bottom:20px;"></h3>
+
+        <div id="questionArea"></div>
+
+        <div class="buttons">
+            <button id="previousBtn" onclick="previousQuestion()">Previous</button>
+            <button id="nextBtn" onclick="nextQuestion()">Next</button>
+        </div>
+    </section>
+
+    <aside class="question-panel">
+        <h3>Question Palette</h3>
+
+        <div class="palette" id="palette"></div>
+
+        <div class="palette-info">
+            <p>🟢 Green = Answered</p>
+            <p>🔵 Blue = Current Question</p>
+            <p>⚪ Grey = Not Answered</p>
+        </div>
+
+        <button class="submit" onclick="submitExam()">Submit Exam</button>
+    </aside>
+
+</div>
+
+<div id="messageBox" class="message-box" style="display:none;">
+    <h2>Examination Not Available</h2>
+    <p id="messageText"></p>
+
+    <button onclick="location.href='student-dashboard.html'">
+        Back to Dashboard
+    </button>
+</div>
+
+<script>
+
+// =================================
+// COLLEGE NAME AND LOGO
+// =================================
+
+function loadCollegeSettings() {
+    let settings = {};
+
+    try {
+        settings = JSON.parse(localStorage.getItem("collegeSettings")) || {};
+    } catch (error) {
+        settings = {};
+    }
+
+    const collegeName = document.getElementById("collegeName");
+    const collegeLogo = document.getElementById("collegeLogo");
+
+    if (settings.collegeName) {
+        collegeName.textContent = settings.collegeName;
+    }
+
+    if (settings.collegeLogo) {
+        collegeLogo.src = settings.collegeLogo;
+        collegeLogo.style.display = "block";
+    }
+}
+
+loadCollegeSettings();
+
+
+// =================================
+// EXAM VARIABLES
+// =================================
+
+const API_URL = "http://localhost:5000/api/questions";
+
+let selectedExam = null;
+let questions = [];
+let answers = [];
+let currentQuestion = 0;
+let timeLeft = 0;
+let timerInterval = null;
+let examFinished = false;
+
+const studentName =
+    localStorage.getItem("userName") || "Demo Student";
+
+const studentId =
+    localStorage.getItem("studentId") || "STU2026001";
+
+try {
+    selectedExam = JSON.parse(localStorage.getItem("selectedExam"));
+} catch (error) {
+    selectedExam = null;
+}
+
+
+// =================================
+// SUBJECT MATCHING
+// =================================
+
+function normalizeText(value) {
+    return String(value || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "");
+}
+
+// Check small spelling differences
+function editDistance(a, b) {
+    const dp = Array.from(
+        { length: a.length + 1 },
+        () => Array(b.length + 1).fill(0)
+    );
+
+    for (let i = 0; i <= a.length; i++) dp[i][0] = i;
+    for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+
+    for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+
+            dp[i][j] = Math.min(
+                dp[i - 1][j] + 1,
+                dp[i][j - 1] + 1,
+                dp[i - 1][j - 1] + cost
+            );
+        }
+    }
+
+    return dp[a.length][b.length];
+}
+
+function subjectsMatch(questionSubject, examSubject) {
+    const a = normalizeText(questionSubject);
+    const b = normalizeText(examSubject);
+
+    if (!a || !b) return false;
+    if (a === b) return true;
+
+    // Allow small spelling differences, such as programimng/programming
+    if (a.startsWith(b) || b.startsWith(a)) return true;
+
+    if (a.length < 5 || b.length < 5) return false;
+
+    return editDistance(a, b) <= 2;
+}
+
+
+// =================================
+// LOAD QUESTIONS FROM MYSQL API
+// =================================
+
+async function getQuestionBank() {
+    try {
+       const token = localStorage.getItem("studentToken");
+
+const response = await fetch(API_URL, {
+    method: "GET",
+    headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+    }
+});
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Unable to load questions.");
+        }
+
+        return Array.isArray(result.data) ? result.data : [];
+
+    } catch (error) {
+        console.error("Question API Error:", error);
+
+        showMessage(
+            "Unable to connect to the examination server. Please check that the backend server is running."
+        );
+
+        return null;
+    }
+}
+
+
+// =================================
+// PREPARE QUESTIONS
+// =================================
+
+
+function prepareQuestions(questionBank) {
+
+    const examSubject = selectedExam.subject || "";
+    const examName = selectedExam.examName || "";
+
+    const matchedQuestions = questionBank.filter(item => {
+        return subjectsMatch(item.subject, examSubject) ||
+               subjectsMatch(item.subject, examName);
+    });
+
+    return matchedQuestions.map(item => {
+
+        const options = [
+            item.option_a,
+            item.option_b,
+            item.option_c,
+            item.option_d
+        ];
+
+        return {
+            id: item.id,
+            q: item.question || "",
+            options: options,
+            marks: Number(item.marks) || 1
+        };
+
+    }).filter(item =>
+        item.q &&
+        item.options.every(option =>
+            String(option || "").trim() !== ""
+        )
+    );
+}
+
+
+// =================================
+// IDENTIFY CORRECT ANSWER
+// =================================
+
+function getCorrectAnswer(item) {
+
+    const answer = String(item.correct_answer || "").trim();
+    const upperAnswer = answer.toUpperCase();
+
+    const letters = ["A", "B", "C", "D"];
+
+    if (letters.includes(upperAnswer)) {
+        return letters.indexOf(upperAnswer);
+    }
+
+    const options = [
+        item.option_a,
+        item.option_b,
+        item.option_c,
+        item.option_d
+    ];
+
+    const optionIndex = options.findIndex(option =>
+        String(option || "").trim().toLowerCase() ===
+        answer.toLowerCase()
+    );
+
+    if (optionIndex >= 0) return optionIndex;
+
+    if (/^[0-3]$/.test(answer)) {
+        return Number(answer);
+    }
+
+    return -1;
+}
+
+
+// =================================
+// INITIALIZE EXAM
+// =================================
+
+async function initializeExam() {
+
+    if (!selectedExam) {
+        showMessage(
+            "Please select an examination from Student Dashboard."
+        );
+        return;
+    }
+
+    const questionBank = await getQuestionBank();
+
+    if (questionBank === null) return;
+
+    questions = prepareQuestions(questionBank);
+
+    if (questions.length === 0) {
+        showMessage(
+            "No valid questions found for this subject. Please check the subject in Manage Questions and Manage Exams."
+        );
+        return;
+    }
+
+    answers = new Array(questions.length).fill(null);
+
+    document.getElementById("examTitle").textContent =
+        selectedExam.examName || "Online Examination";
+
+    document.getElementById("examSubject").textContent =
+        "Subject: " + (selectedExam.subject || "N/A");
+
+    document.getElementById("examContainer").style.display = "grid";
+
+    const duration = Number(selectedExam.duration) || 60;
+
+    timeLeft = duration * 60;
+
+    showQuestion();
+    updateTimer();
+
+    timerInterval = setInterval(updateTimer, 1000);
+}
+
+
+// =================================
+// SHOW MESSAGE
+// =================================
+
+function showMessage(message) {
+    document.getElementById("examContainer").style.display = "none";
+    document.getElementById("messageBox").style.display = "block";
+    document.getElementById("messageText").textContent = message;
+    document.querySelector(".timer").style.display = "none";
+}
+
+
+// =================================
+// DISPLAY QUESTION
+// =================================
+
+function showQuestion() {
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("questionCount").textContent =
+        `Question ${currentQuestion + 1} of ${questions.length}`;
+
+    const questionArea = document.getElementById("questionArea");
+
+    questionArea.innerHTML = "";
+
+    const questionTitle = document.createElement("div");
+
+    questionTitle.className = "question";
+    questionTitle.textContent = `${currentQuestion + 1}. ${q.q}`;
+
+    questionArea.appendChild(questionTitle);
+
+    q.options.forEach((option, index) => {
+
+        const label = document.createElement("label");
+        label.className = "option";
+
+        const radio = document.createElement("input");
+
+        radio.type = "radio";
+        radio.name = "answer";
+        radio.value = index;
+        radio.checked = answers[currentQuestion] === index;
+
+        radio.addEventListener("change", function() {
+            saveAnswer(index);
+        });
+
+        label.appendChild(radio);
+        label.appendChild(document.createTextNode(option));
+
+        questionArea.appendChild(label);
+    });
+
+    document.getElementById("previousBtn").disabled =
+        currentQuestion === 0;
+
+    document.getElementById("nextBtn").disabled =
+        currentQuestion === questions.length - 1;
+
+    showPalette();
+}
+
+
+// =================================
+// SAVE ANSWER
+// =================================
+
+function saveAnswer(index) {
+    answers[currentQuestion] = index;
+    showPalette();
+}
+
+
+// =================================
+// QUESTION PALETTE
+// =================================
+
+function showPalette() {
+
+    const palette = document.getElementById("palette");
+
+    palette.innerHTML = "";
+
+    questions.forEach((question, index) => {
+
+        const button = document.createElement("button");
+
+        button.textContent = index + 1;
+
+        if (answers[index] !== null) {
+            button.classList.add("answered");
+        }
+
+        if (index === currentQuestion) {
+            button.classList.add("current");
+        }
+
+        button.onclick = function() {
+            goToQuestion(index);
+        };
+
+        palette.appendChild(button);
+    });
+}
+
+function goToQuestion(index) {
+    currentQuestion = index;
+    showQuestion();
+}
+
+function nextQuestion() {
+    if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        showQuestion();
+    }
+}
+
+function previousQuestion() {
+    if (currentQuestion > 0) {
+        currentQuestion--;
+        showQuestion();
+    }
+}
+
+
+// =================================
+// EXAM TIMER
+// =================================
+
+function updateTimer() {
+
+    if (examFinished) return;
+
+    const minutes = Math.floor(timeLeft / 60);
+    const seconds = timeLeft % 60;
+
+    document.getElementById("timer").textContent =
+        `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+
+    if (timeLeft <= 0) {
+        finishExam();
+        return;
+    }
+
+    timeLeft--;
+}
+
+
+// =================================
+// SUBMIT EXAM
+// =================================
+
+function submitExam() {
+
+    if (examFinished) return;
+
+    const unanswered =
+        answers.filter(answer => answer === null).length;
+
+    if (unanswered > 0) {
+        if (!confirm(
+            `${unanswered} questions are unanswered. Submit anyway?`
+        )) {
+            return;
+        }
+    }
+
+    if (!confirm("Are you sure you want to submit your examination?")) {
+        return;
+    }
+
+    finishExam();
+}
+
+
+// =================================
+// CALCULATE RESULT
+// =================================
+
+async function finishExam() {
+
+    if (examFinished) return;
+
+    examFinished = true;
+    clearInterval(timerInterval);
+
+    try {
+
+        const token = localStorage.getItem("studentToken");
+
+        if (!token) {
+            throw new Error("Student login token missing. Please login again.");
+        }
+
+        const examId = Number(selectedExam.id);
+
+        if (!Number.isInteger(examId) || examId <= 0) {
+            throw new Error("Invalid examination ID.");
+        }
+
+        // Send only selected answers, never correct answers
+        const submittedAnswers = questions.map((question, index) => ({
+            questionId: question.id,
+            selectedOption: answers[index]
+        }));
+
+        const response = await fetch(
+            "http://localhost:5000/api/results",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token
+                },
+                body: JSON.stringify({
+                    examId: examId,
+                    answers: submittedAnswers
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Result could not be saved.");
+        }
+
+        const resultData = {
+
+            studentName: studentName,
+            studentId: studentId,
+
+            examName: selectedExam.examName || "Online Examination",
+            subject: selectedExam.subject || "",
+
+            total: questions.length,
+            totalQuestions: questions.length,
+
+            correct: data.correct,
+            wrong: data.wrong,
+            unanswered: data.unanswered,
+
+            totalMarks: data.totalMarks,
+            obtainedMarks: data.obtainedMarks,
+            score: data.obtainedMarks,
+
+            percentage: data.percentage,
+
+            result: data.resultStatus,
+            status: data.resultStatus,
+
+            submittedAt: new Date().toLocaleString()
+
+        };
+
+        localStorage.setItem(
+            "examResult",
+            JSON.stringify(resultData)
+        );
+
+        let history = [];
+
+        try {
+            history = JSON.parse(
+                localStorage.getItem("studentExamHistory")
+            ) || [];
+
+            if (!Array.isArray(history)) history = [];
+
+        } catch (error) {
+            history = [];
+        }
+
+        history.push(resultData);
+
+        localStorage.setItem(
+            "studentExamHistory",
+            JSON.stringify(history)
+        );
+
+        alert("Exam submitted and result saved successfully!");
+
+        window.location.href = "result.html";
+
+    } catch (error) {
+
+        console.error("Result Save Error:", error);
+
+        examFinished = false;
+
+        alert("Result save नहीं हुआ: " + error.message);
+
+    }
+}
+
+
+
+
+// =================================
+// START EXAM
+// =================================
+
+initializeExam();
+
+
+</script>
+
+</body>
+</html>

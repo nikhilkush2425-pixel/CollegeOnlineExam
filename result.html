@@ -1,0 +1,609 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exam Result | College Exam Portal</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background: #172554;
+    color: white;
+    padding: 20px;
+}
+
+.college-header {
+    max-width: 1000px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    text-align: left;
+}
+
+.college-header img {
+    width: 65px;
+    height: 65px;
+    object-fit: contain;
+    background: white;
+    padding: 5px;
+    border-radius: 10px;
+}
+
+.college-header h2 {
+    font-size: 22px;
+}
+
+.college-header p {
+    color: #cbd5e1;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.container {
+    max-width: 900px;
+    margin: 35px auto;
+    padding: 15px;
+}
+
+.result-card {
+    background: white;
+    padding: 30px;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px #00000012;
+}
+
+.result-heading {
+    text-align: center;
+    margin-bottom: 28px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.result-heading h1 {
+    color: #172554;
+    margin-bottom: 10px;
+}
+
+.result-heading p {
+    color: #64748b;
+}
+
+.status {
+    display: inline-block;
+    padding: 10px 28px;
+    border-radius: 30px;
+    background: #dcfce7;
+    color: #15803d;
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+.student-details {
+    background: #f8fafc;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+}
+
+.student-details h3 {
+    color: #172554;
+    margin-bottom: 15px;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.detail-item {
+    padding: 10px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    overflow-wrap: anywhere;
+}
+
+.detail-item span {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.detail-item strong {
+    color: #172554;
+    font-size: 14px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.stat {
+    text-align: center;
+    padding: 20px 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.stat h3 {
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.stat p {
+    font-size: 26px;
+    font-weight: bold;
+    color: #172554;
+}
+
+.score-section {
+    margin-bottom: 25px;
+}
+
+.score-section h2 {
+    color: #172554;
+    margin-bottom: 15px;
+}
+
+.progress-bg {
+    background: #e2e8f0;
+    height: 16px;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress {
+    background: #2563eb;
+    height: 100%;
+    width: 0%;
+    border-radius: 20px;
+    transition: width 1s;
+}
+
+.percentage {
+    margin-top: 13px;
+    font-weight: bold;
+}
+
+.result-message {
+    text-align: center;
+    padding: 17px;
+    border-radius: 9px;
+    margin-top: 20px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-weight: bold;
+    line-height: 1.5;
+}
+
+.buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+    flex-wrap: wrap;
+}
+
+button {
+    flex: 1;
+    min-width: 150px;
+    padding: 14px;
+    border: none;
+    border-radius: 7px;
+    color: white;
+    background: #2563eb;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+.dashboard-btn {
+    background: #16a34a;
+}
+
+.certificate-btn {
+    background: #b8860b;
+    display: none;
+}
+
+.no-result {
+    text-align: center;
+    padding: 30px;
+    color: #dc2626;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #64748b;
+}
+
+@media(max-width: 650px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .result-card {
+        padding: 18px;
+    }
+
+    .buttons {
+        flex-direction: column;
+    }
+
+    .stat p {
+        font-size: 23px;
+    }
+
+    .college-header h2 {
+        font-size: 17px;
+    }
+
+    .college-header img {
+        width: 50px;
+        height: 50px;
+    }
+}
+
+@media(max-width: 360px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media print {
+    header, footer, .buttons {
+        display: none !important;
+    }
+
+    body {
+        background: white;
+    }
+
+    .container {
+        margin: 0 auto;
+        padding: 0;
+    }
+
+    .result-card {
+        box-shadow: none;
+        border: 1px solid #ddd;
+    }
+
+    .progress, .status, .result-message {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="college-header">
+        <img id="collegeLogo" src="" alt="College Logo" style="display:none;">
+        <div>
+            <h2 id="collegeName">College Online Examination System</h2>
+            <p>Official Examination Result</p>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+
+<div class="result-card" id="resultCard">
+
+    <div class="result-heading">
+        <h1>Examination Result</h1>
+        <p>Your examination performance report</p>
+        <div class="status" id="status">RESULT</div>
+    </div>
+
+    <div class="student-details">
+        <h3>Student Information</h3>
+        <div class="details-grid" id="detailsGrid"></div>
+    </div>
+
+    <section class="stats">
+        <div class="stat">
+            <h3>Total Questions</h3>
+            <p id="total">0</p>
+        </div>
+
+        <div class="stat">
+            <h3>Correct Answers</h3>
+            <p id="correct">0</p>
+        </div>
+
+        <div class="stat">
+            <h3>Wrong Answers</h3>
+            <p id="wrong">0</p>
+        </div>
+
+        <div class="stat">
+            <h3>Unanswered</h3>
+            <p id="unanswered">0</p>
+        </div>
+    </section>
+
+    <section class="score-section">
+        <h2>Performance Overview</h2>
+
+        <div class="progress-bg">
+            <div class="progress" id="progress"></div>
+        </div>
+
+        <p class="percentage" id="percentage">Percentage: 0%</p>
+        <p class="percentage" id="marks">Obtained Marks: 0 / 0</p>
+    </section>
+
+    <div class="result-message" id="resultMessage"></div>
+
+    <div class="buttons">
+
+        <button onclick="window.print()">
+            Download / Print Result
+        </button>
+
+        <button class="certificate-btn" id="certificateButton"
+        onclick="location.href='certificate.html'">
+            Download Certificate
+        </button>
+
+        <button class="dashboard-btn"
+        onclick="location.href='student-dashboard.html'">
+            Back to Dashboard
+        </button>
+
+    </div>
+
+</div>
+</main>
+
+<footer>
+    <p>© 2026 College Online Examination System</p>
+</footer>
+
+<script>
+
+// COLLEGE SETTINGS
+
+function loadCollegeSettings() {
+    let settings = {};
+
+    try {
+        settings = JSON.parse(localStorage.getItem("collegeSettings")) || {};
+    } catch(error) {
+        settings = {};
+    }
+
+    if (settings.collegeName) {
+        document.getElementById("collegeName").textContent = settings.collegeName;
+    }
+
+    if (settings.collegeLogo) {
+        const logo = document.getElementById("collegeLogo");
+        logo.src = settings.collegeLogo;
+        logo.style.display = "block";
+    }
+}
+
+loadCollegeSettings();
+
+// GET RESULT
+
+function getSavedResult() {
+    try {
+        return JSON.parse(localStorage.getItem("examResult") || "null");
+    } catch(error) {
+        return null;
+    }
+}
+
+const resultData = getSavedResult();
+
+// NO RESULT
+
+function showNoResult() {
+    document.getElementById("resultCard").innerHTML = `
+        <div class="no-result">
+            <h2>Result Not Available!</h2>
+            <p>Please complete and submit an examination first.</p>
+            <br>
+            <button onclick="location.href='student-dashboard.html'">
+                Back to Dashboard
+            </button>
+        </div>
+    `;
+}
+
+// DISPLAY RESULT
+
+if (!resultData) {
+
+    showNoResult();
+
+} else {
+
+    const profile = (() => {
+        try {
+            return JSON.parse(localStorage.getItem("studentProfile") || "{}") || {};
+        } catch(error) {
+            return {};
+        }
+    })();
+
+    const studentName =
+        resultData.studentName ||
+        resultData.name ||
+        profile.name ||
+        localStorage.getItem("userName") ||
+        "Student";
+
+    const studentId =
+        resultData.studentId ||
+        profile.studentId ||
+        localStorage.getItem("studentId") ||
+        "—";
+
+    const course =
+        resultData.course ||
+        profile.course ||
+        localStorage.getItem("studentCourse") ||
+        "—";
+
+    const studentEmail = profile.email || "—";
+    const studentMobile = profile.mobile || "—";
+    const semester = profile.semester || "—";
+
+    const subject = resultData.subject || "—";
+
+    const examName =
+        resultData.examName ||
+        resultData.exam ||
+        "Examination";
+
+    const totalQuestions = Number(
+        resultData.totalQuestions ?? resultData.total ?? 0
+    );
+
+    const correct = Number(resultData.correct ?? 0);
+    const wrong = Number(resultData.wrong ?? 0);
+
+    const unanswered = Number(
+        resultData.unanswered ??
+        Math.max(0, totalQuestions - correct - wrong)
+    );
+
+    const totalMarks = Number(
+        resultData.totalMarks ?? totalQuestions
+    );
+
+    const obtainedMarks = Number(
+        resultData.obtainedMarks ??
+        resultData.score ??
+        correct
+    );
+
+    const percentage = Number(
+        resultData.percentage ??
+        (totalMarks > 0
+            ? (obtainedMarks / totalMarks) * 100
+            : 0)
+    );
+
+    const passed = percentage >= 40;
+
+    // STUDENT DETAILS
+
+    const detailsGrid = document.getElementById("detailsGrid");
+
+    const fields = [
+        ["Student Name", studentName],
+        ["Roll Number", studentId],
+        ["Email Address", studentEmail],
+        ["Mobile Number", studentMobile],
+        ["Course", course],
+        ["Semester", semester],
+        ["Subject", subject],
+        ["Examination", examName],
+        ["Submitted At", resultData.submittedAt || "—"]
+    ];
+
+    fields.forEach(([label, value]) => {
+        const item = document.createElement("div");
+        item.className = "detail-item";
+
+        const span = document.createElement("span");
+        span.textContent = label;
+
+        const strong = document.createElement("strong");
+        strong.textContent = String(value);
+
+        item.appendChild(span);
+        item.appendChild(strong);
+        detailsGrid.appendChild(item);
+    });
+
+    // STATISTICS
+
+    document.getElementById("total").textContent = totalQuestions;
+    document.getElementById("correct").textContent = correct;
+    document.getElementById("wrong").textContent = wrong;
+    document.getElementById("unanswered").textContent = unanswered;
+
+    // MARKS
+
+    document.getElementById("percentage").textContent =
+        "Percentage: " + percentage.toFixed(2) + "%";
+
+    document.getElementById("marks").textContent =
+        "Obtained Marks: " + obtainedMarks + " / " + totalMarks;
+
+    // PROGRESS BAR
+
+    document.getElementById("progress").style.width =
+        Math.max(0, Math.min(100, percentage)) + "%";
+
+    // PASS / FAIL
+
+    const status = document.getElementById("status");
+    const certificateButton = document.getElementById("certificateButton");
+
+    if (passed) {
+
+        status.textContent = "PASS";
+        status.style.background = "#dcfce7";
+        status.style.color = "#15803d";
+
+        document.getElementById("resultMessage").textContent =
+            "Congratulations! You have passed the examination.";
+
+        certificateButton.style.display = "block";
+
+    } else {
+
+        status.textContent = "FAIL";
+        status.style.background = "#fee2e2";
+        status.style.color = "#dc2626";
+
+        document.getElementById("resultMessage").textContent =
+            "You did not pass this examination. Keep practicing!";
+
+        certificateButton.style.display = "none";
+    }
+}
+
+</script>
+
+</body>
+</html>

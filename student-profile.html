@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Profile | College Exam Portal</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background: #172554;
+    color: white;
+    padding: 20px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+    background: #2563eb;
+    padding: 10px 16px;
+    border-radius: 6px;
+}
+
+.container {
+    max-width: 850px;
+    margin: 35px auto;
+    padding: 20px;
+}
+
+.profile-card {
+    background: white;
+    padding: 30px;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+
+.profile-top {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.avatar {
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    background: #dbeafe;
+    color: #1d4ed8;
+    display: grid;
+    place-items: center;
+    font-size: 35px;
+    margin: 0 auto 12px;
+}
+
+.profile-top h2 {
+    margin-bottom: 6px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.field label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.field input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+.field input:focus {
+    outline: 2px solid #93c5fd;
+    border-color: #2563eb;
+}
+
+.field input[readonly] {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+    flex-wrap: wrap;
+}
+
+button {
+    border: none;
+    padding: 12px 22px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 15px;
+    color: white;
+    background: #2563eb;
+}
+
+#message {
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+.note {
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 15px;
+}
+
+@media(max-width: 600px) {
+    header {
+        padding: 17px 5%;
+    }
+
+    .container {
+        margin: 15px auto;
+        padding: 12px;
+    }
+
+    .profile-card {
+        padding: 20px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .buttons button {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>College Exam Portal</h2>
+    <a href="student-dashboard.html">← Dashboard</a>
+</header>
+
+<div class="container">
+    <div class="profile-card">
+
+        <div class="profile-top">
+            <div class="avatar">👨‍🎓</div>
+            <h2>Student Profile</h2>
+            <p>Manage your personal information</p>
+        </div>
+
+        <form id="profileForm">
+
+            <div class="form-grid">
+
+                <div class="field">
+                    <label>Student Name</label>
+                    <input type="text" id="name" required>
+                </div>
+
+                <div class="field">
+                    <label>Student ID / Roll Number</label>
+                    <input type="text" id="studentId" required>
+                </div>
+
+                <div class="field">
+                    <label>Email Address</label>
+                    <input type="email" id="email">
+                </div>
+
+                <div class="field">
+                    <label>Mobile Number</label>
+                    <input type="tel" id="mobile" pattern="[0-9]{10}" maxlength="10">
+                </div>
+
+                <div class="field">
+                    <label>Course</label>
+                    <input type="text" id="course">
+                </div>
+
+                <div class="field">
+                    <label>College Name</label>
+                    <input type="text" id="collegeName" readonly>
+                </div>
+
+                <div class="field">
+                    <label>Semester</label>
+                    <input type="text" id="semester">
+                </div>
+
+            </div>
+
+            <div class="buttons">
+                <button type="submit">Save Profile</button>
+                <button type="button" onclick="resetProfile()" style="background:#64748b;">Reset</button>
+            </div>
+
+            <p id="message"></p>
+            <p class="note">Demo version: profile details are saved in this browser only.</p>
+
+        </form>
+
+    </div>
+</div>
+
+<script>
+
+const fields = [
+    "name",
+    "studentId",
+    "email",
+    "mobile",
+    "course",
+    "semester"
+];
+
+function loadProfile() {
+
+    const profile = JSON.parse(
+        localStorage.getItem("studentProfile") || "{}"
+    );
+
+    fields.forEach(id => {
+        const input = document.getElementById(id);
+
+        if (profile[id] !== undefined) {
+            input.value = profile[id];
+        }
+    });
+
+    if (!profile.name) {
+        document.getElementById("name").value =
+            localStorage.getItem("userName") || "";
+
+        document.getElementById("studentId").value =
+            localStorage.getItem("studentId") || "";
+
+        document.getElementById("course").value =
+            localStorage.getItem("studentCourse") || "";
+    }
+
+    // Load College Name from Admin Settings
+    const collegeSettings = JSON.parse(
+        localStorage.getItem("collegeSettings") || "{}"
+    );
+
+    document.getElementById("collegeName").value =
+        collegeSettings.collegeName || "College Name Not Set";
+}
+
+document.getElementById("profileForm").addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const profile = {};
+
+    fields.forEach(id => {
+        profile[id] = document.getElementById(id).value.trim();
+    });
+
+    localStorage.setItem("studentProfile", JSON.stringify(profile));
+
+    localStorage.setItem("userName", profile.name);
+    localStorage.setItem("studentId", profile.studentId);
+    localStorage.setItem("studentCourse", profile.course);
+
+    document.getElementById("message").style.color = "green";
+    document.getElementById("message").textContent =
+        "Profile saved successfully!";
+
+});
+
+function resetProfile() {
+    loadProfile();
+    document.getElementById("message").textContent = "";
+}
+
+loadProfile();
+
+</script>
+
+</body>
+</html>

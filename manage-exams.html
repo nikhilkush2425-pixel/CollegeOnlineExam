@@ -1,0 +1,479 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Examinations</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            background: #172554;
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin-bottom: 8px;
+        }
+
+        .form-box, .table-box {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px #00000010;
+        }
+
+        .form-box h2, .table-box h2 {
+            margin-bottom: 20px;
+            color: #172554;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        button {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            color: white;
+            background: #2563eb;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .delete-btn {
+            background: #dc2626;
+            margin: 3px;
+        }
+
+        .edit-btn {
+            background: #16a34a;
+            margin: 3px;
+        }
+
+        .search {
+            max-width: 350px;
+            margin-bottom: 20px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        th {
+            background: #eff6ff;
+            color: #172554;
+        }
+
+        .back-btn {
+            background: #475569;
+            text-decoration: none;
+            display: inline-block;
+            padding: 12px 18px;
+            border-radius: 7px;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-box, .table-box {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="admin-dashboard.html" class="back-btn">← Back to Dashboard</a>
+
+    <div class="header">
+        <h1>Examination Management</h1>
+        <p>Create, update and manage college examinations.</p>
+    </div>
+
+    <div class="form-box">
+
+        <h2 id="formTitle">Add New Examination</h2>
+
+        <form id="examForm">
+
+            <div class="form-grid">
+
+                <input type="text" id="examName"
+                    placeholder="Examination Name" required>
+
+                <input type="text" id="subject"
+                    placeholder="Subject Name" required>
+
+                <input type="text" id="course"
+                    placeholder="Course (BCA, BBA, etc.)" required>
+
+                <select id="semester" required>
+                    <option value="">Select Semester</option>
+                    <option>Semester 1</option>
+                    <option>Semester 2</option>
+                    <option>Semester 3</option>
+                    <option>Semester 4</option>
+                    <option>Semester 5</option>
+                    <option>Semester 6</option>
+                    <option>Semester 7</option>
+                    <option>Semester 8</option>
+                </select>
+
+                <input type="date" id="examDate" required>
+
+                <input type="number" id="duration"
+                    placeholder="Duration (Minutes)" min="1" required>
+
+                <input type="number" id="totalMarks"
+                    placeholder="Total Marks" min="1" required>
+
+                <select id="examStatus" required>
+                    <option value="">Select Status</option>
+                    <option value="Upcoming">Upcoming</option>
+                    <option value="Active">Active</option>
+                    <option value="Completed">Completed</option>
+                </select>
+
+            </div>
+
+            <button type="submit" id="submitBtn">
+                Add Examination
+            </button>
+
+            <button type="button" id="cancelBtn"
+                style="display:none;background:#64748b"
+                onclick="resetForm()">
+                Cancel Edit
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="table-box">
+
+        <h2>All Examinations</h2>
+
+        <input type="text" id="searchExam"
+            class="search"
+            placeholder="Search examination...">
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Exam Name</th>
+                        <th>Subject</th>
+                        <th>Course</th>
+                        <th>Semester</th>
+                        <th>Date</th>
+                        <th>Duration</th>
+                        <th>Marks</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="examTable"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+<script>
+let exams = [];
+let editId = null;
+
+const API_URL = "http://localhost:5000/api/exams";
+
+// Logged-in User Details
+const adminToken = localStorage.getItem("adminToken");
+const teacherToken = localStorage.getItem("teacherToken");
+
+const token = adminToken || teacherToken;
+
+if (!token) {
+    alert("Please login first!");
+    window.location.replace("index.html");
+}
+
+// Authorization Headers
+function getHeaders() {
+    return {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+    };
+}
+
+const examForm = document.getElementById("examForm");
+
+// Load Examinations
+async function loadExams() {
+    const table = document.getElementById("examTable");
+
+    table.innerHTML = `<tr><td colspan="9">Loading examinations...</td></tr>`;
+
+    try {
+        const response = await fetch(API_URL, {
+            headers: getHeaders()
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Failed to load examinations");
+        }
+
+        exams = data.data || [];
+        displayExams();
+
+    } catch (error) {
+        table.innerHTML = `<tr><td colspan="9">${error.message}</td></tr>`;
+        console.error(error);
+    }
+}
+
+// Display Examinations
+function displayExams(data = exams) {
+    const table = document.getElementById("examTable");
+    table.innerHTML = "";
+
+    if (data.length === 0) {
+        table.innerHTML = `<tr><td colspan="9">No examinations found.</td></tr>`;
+        return;
+    }
+
+    data.forEach(exam => {
+        const row = document.createElement("tr");
+
+        const values = [
+            exam.exam_name,
+            exam.subject,
+            exam.course,
+            exam.semester,
+            exam.exam_date,
+            exam.duration + " Minutes",
+            exam.total_marks,
+            exam.status
+        ];
+
+        values.forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value ?? "—";
+            row.appendChild(cell);
+        });
+
+        const actionCell = document.createElement("td");
+
+        const editButton = document.createElement("button");
+        editButton.textContent = "Edit";
+        editButton.className = "edit-btn";
+        editButton.addEventListener("click", () => editExam(exam));
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Delete";
+        deleteButton.className = "delete-btn";
+        deleteButton.addEventListener("click", () => deleteExam(exam.id));
+
+        actionCell.append(editButton, deleteButton);
+        row.appendChild(actionCell);
+
+        table.appendChild(row);
+    });
+}
+
+// Add or Update Examination
+examForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const exam = {
+        examName: document.getElementById("examName").value.trim(),
+        subject: document.getElementById("subject").value.trim(),
+        course: document.getElementById("course").value.trim(),
+        semester: document.getElementById("semester").value,
+        examDate: document.getElementById("examDate").value,
+        duration: document.getElementById("duration").value,
+        totalMarks: document.getElementById("totalMarks").value,
+        examStatus: document.getElementById("examStatus").value
+    };
+
+    const submitButton = document.getElementById("submitBtn");
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Please wait...";
+
+    try {
+        const url = editId === null
+            ? API_URL
+            : `${API_URL}/${editId}`;
+
+        const method = editId === null ? "POST" : "PUT";
+
+        const response = await fetch(url, {
+            method: method,
+            headers: getHeaders(),
+            body: JSON.stringify(exam)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Operation failed");
+        }
+
+        alert(data.message);
+        resetForm();
+        await loadExams();
+
+    } catch (error) {
+        alert(error.message);
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = editId === null
+            ? "Add Examination"
+            : "Update Examination";
+    }
+});
+
+// Edit Examination
+function editExam(exam) {
+    editId = exam.id;
+
+    document.getElementById("examName").value = exam.exam_name;
+    document.getElementById("subject").value = exam.subject;
+    document.getElementById("course").value = exam.course;
+    document.getElementById("semester").value = exam.semester;
+    document.getElementById("examDate").value =
+        String(exam.exam_date).substring(0, 10);
+    document.getElementById("duration").value = exam.duration;
+    document.getElementById("totalMarks").value = exam.total_marks;
+    document.getElementById("examStatus").value = exam.status;
+
+    document.getElementById("formTitle").textContent = "Edit Examination";
+    document.getElementById("submitBtn").textContent = "Update Examination";
+    document.getElementById("cancelBtn").style.display = "inline-block";
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// Delete Examination
+async function deleteExam(id) {
+    if (!confirm("Are you sure you want to delete this examination?")) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_URL}/${id}`, {
+            method: "DELETE",
+            headers: getHeaders()
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Delete failed");
+        }
+
+        alert(data.message);
+        await loadExams();
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+// Reset Form
+function resetForm() {
+    examForm.reset();
+    editId = null;
+
+    document.getElementById("formTitle").textContent = "Add New Examination";
+    document.getElementById("submitBtn").textContent = "Add Examination";
+    document.getElementById("cancelBtn").style.display = "none";
+}
+
+// Search Examination
+document.getElementById("searchExam").addEventListener("input", function() {
+    const searchValue = this.value.toLowerCase();
+
+    const filtered = exams.filter(exam =>
+        String(exam.exam_name).toLowerCase().includes(searchValue) ||
+        String(exam.subject).toLowerCase().includes(searchValue) ||
+        String(exam.course).toLowerCase().includes(searchValue)
+    );
+
+    displayExams(filtered);
+});
+
+// Load examinations
+if (token) {
+    loadExams();
+}
+</script>
+</body>
+</html>

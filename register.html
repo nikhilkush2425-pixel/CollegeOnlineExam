@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Registration | College Exam</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #eef2ff;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.register-card {
+    background: white;
+    width: 100%;
+    max-width: 480px;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+}
+
+h2 {
+    text-align: center;
+    color: #102b60;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #666;
+    margin-bottom: 25px;
+}
+
+label {
+    display: block;
+    margin: 12px 0 6px;
+    font-weight: bold;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 22px;
+    background: #102b60;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+#message {
+    text-align: center;
+    margin-top: 15px;
+}
+
+.login-link {
+    text-align: center;
+    margin-top: 18px;
+}
+
+.login-link a {
+    color: #2563eb;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="register-card">
+
+<h2>Student Registration</h2>
+<p class="subtitle">Create your student account</p>
+
+<form id="registerForm">
+
+<label>Full Name</label>
+<input type="text" id="name" required>
+
+<label>Email Address</label>
+<input type="email" id="email" required>
+
+<label>Password</label>
+<input type="password" id="password" minlength="6" required>
+
+<label>Roll Number</label>
+<input type="text" id="rollNumber" required>
+
+<label>Course</label>
+<select id="course" required>
+<option value="">Select Course</option>
+<option value="BCA">BCA</option>
+<option value="BBA">BBA</option>
+<option value="BA">BA</option>
+<option value="BSc">BSc</option>
+<option value="BCom">BCom</option>
+</select>
+
+<label>Semester</label>
+<select id="semester" required>
+<option value="">Select Semester</option>
+<option value="1 Semester">1 Semester</option>
+<option value="2 Semester">2 Semester</option>
+<option value="3 Semester">3 Semester</option>
+<option value="4 Semester">4 Semester</option>
+<option value="5 Semester">5 Semester</option>
+<option value="6 Semester">6 Semester</option>
+</select>
+
+<label>Mobile Number</label>
+<input type="tel" id="mobile" pattern="[0-9]{10}" maxlength="10" required>
+
+<button type="submit" id="registerButton">Register Now</button>
+
+<p id="message"></p>
+
+</form>
+
+<p class="login-link">
+Already registered?
+<a href="index.html#login">Login Here</a>
+</p>
+
+</div>
+
+<script>
+document.getElementById("registerForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const message = document.getElementById("message");
+    const button = document.getElementById("registerButton");
+
+    const studentData = {
+        name: document.getElementById("name").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value,
+        role: "student",
+       roll_number: document.getElementById("rollNumber").value.trim(),
+        course: document.getElementById("course").value,
+        semester: document.getElementById("semester").value,
+        mobile: document.getElementById("mobile").value.trim()
+    };
+
+    button.disabled = true;
+    button.textContent = "Registering...";
+
+    try {
+        const response = await fetch("http://localhost:5000/api/auth/register", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(studentData)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Registration failed!");
+        }
+
+        message.style.color = "green";
+        message.textContent = "Registration successful! Please login.";
+        document.getElementById("registerForm").reset();
+
+    } catch (error) {
+        message.style.color = "red";
+        message.textContent = error.message;
+    } finally {
+        button.disabled = false;
+        button.textContent = "Register Now";
+    }
+});
+</script>
+
+</body>
+</html>

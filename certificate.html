@@ -1,0 +1,371 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Certificate | College Exam Portal</title>
+
+<style>
+    
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Georgia, serif;
+}
+
+body {
+    background: #eef2f7;
+    padding: 25px 15px;
+    color: #1e293b;
+}
+
+.actions {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+button {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 7px;
+    background: #1d4ed8;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+    margin: 5px;
+}
+
+button:hover {
+    background: #1e40af;
+}
+
+.certificate {
+    max-width: 950px;
+    min-height: 650px;
+    margin: auto;
+    background: white;
+    border: 12px double #b58b32;
+    outline: 3px solid #1e3a8a;
+    outline-offset: -22px;
+    padding: 55px 45px;
+    text-align: center;
+    position: relative;
+}
+
+.logo {
+    width: 90px;
+    height: 90px;
+    object-fit: contain;
+    margin-bottom: 10px;
+}
+
+.college-name {
+    font-size: 30px;
+    color: #1e3a8a;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.address {
+    font-size: 13px;
+    color: #64748b;
+}
+
+.line {
+    width: 75%;
+    height: 2px;
+    background: #b58b32;
+    margin: 20px auto;
+}
+
+.heading {
+    font-size: 38px;
+    color: #b58b32;
+    margin: 20px 0;
+    letter-spacing: 3px;
+}
+
+.subheading {
+    font-size: 18px;
+    margin-bottom: 25px;
+    color: #475569;
+}
+
+.student-name {
+    font-size: 34px;
+    color: #1e3a8a;
+    font-weight: bold;
+    margin: 18px 0;
+    text-decoration: underline;
+    text-underline-offset: 8px;
+}
+
+.details {
+    font-size: 17px;
+    line-height: 2;
+    margin: 20px auto;
+    max-width: 700px;
+}
+
+.result {
+    font-size: 20px;
+    color: #15803d;
+    font-weight: bold;
+    margin: 18px;
+}
+
+.signatures {
+    display: flex;
+    justify-content: space-between;
+    gap: 30px;
+    margin-top: 65px;
+}
+
+.signature {
+    width: 40%;
+    border-top: 1px solid #333;
+    padding-top: 10px;
+    font-size: 14px;
+}
+
+.certificate-no {
+    margin-top: 25px;
+    font-size: 13px;
+    color: #64748b;
+}
+
+.message {
+    text-align: center;
+    max-width: 600px;
+    margin: 40px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    color: #b91c1c;
+    display: none;
+}
+
+@media(max-width: 600px) {
+    body {
+        padding: 10px 5px;
+    }
+
+    .certificate {
+        padding: 45px 22px;
+        min-height: auto;
+    }
+
+    .college-name {
+        font-size: 21px;
+    }
+
+    .heading {
+        font-size: 26px;
+    }
+
+    .student-name {
+        font-size: 25px;
+    }
+
+    .details {
+        font-size: 14px;
+    }
+
+    .signatures {
+        margin-top: 45px;
+        gap: 15px;
+    }
+}
+
+@media print {
+    @page {
+        size: A4 landscape;
+        margin: 8mm;
+    }
+
+    body {
+        background: white;
+        padding: 0;
+    }
+
+    .actions {
+        display: none;
+    }
+
+    .certificate {
+        max-width: none;
+        width: 100%;
+        min-height: 185mm;
+        margin: 0;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="actions">
+    <button onclick="window.print()">Print / Save as PDF</button>
+    <button onclick="location.href='student-dashboard.html'">Back to Dashboard</button>
+    <button onclick="location.href='verify-certificate.html'">
+    Verify Certificate
+</button>
+</div>
+
+
+<div class="message" id="message"></div>
+
+<div class="certificate" id="certificate" style="display:none;">
+
+    <img id="collegeLogo" class="logo" style="display:none;" alt="College Logo">
+
+    <div class="college-name" id="collegeName">College Name</div>
+    <div class="address" id="collegeAddress"></div>
+
+    <div class="line"></div>
+
+    <div class="heading">CERTIFICATE</div>
+    <div class="subheading">OF ACHIEVEMENT</div>
+
+    <p>This certificate is proudly presented to</p>
+
+    <div class="student-name" id="studentName"></div>
+
+    <div class="details">
+        <p>Roll Number: <strong id="rollNumber"></strong></p>
+        <p>Course: <strong id="course"></strong></p>
+        <p>Examination: <strong id="examName"></strong></p>
+        <p>Subject: <strong id="subject"></strong></p>
+        <p>Marks Obtained: <strong id="marks"></strong></p>
+        <p>Percentage: <strong id="percentage"></strong></p>
+    </div>
+
+    <div class="result">SUCCESSFULLY PASSED</div>
+
+    <p>This certificate is awarded in recognition of successful completion of the examination.</p>
+
+    <div class="signatures">
+        <div class="signature">Examination Controller</div>
+        <div class="signature">Principal / Director</div>
+    </div>
+
+    <div class="certificate-no" id="certificateNo"></div>
+
+</div>
+
+<script>
+const profile = JSON.parse(localStorage.getItem("studentProfile") || "{}");
+
+const studentId = Number(
+    profile.id || localStorage.getItem("studentId")
+);
+
+const settings = JSON.parse(
+    localStorage.getItem("collegeSettings") || "{}"
+);
+
+const certificate = document.getElementById("certificate");
+const message = document.getElementById("message");
+
+async function loadCertificate() {
+    try {
+        if (!studentId) {
+            throw new Error("Student login information not found. Please login again.");
+        }
+
+        // Fetch results from MySQL Database
+        const token = localStorage.getItem("studentToken");
+
+const response = await fetch("http://localhost:5000/api/results", {
+    method: "GET",
+    headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+    }
+});
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error("Unable to load examination results.");
+        }
+
+        // Find this student's latest result
+        const studentResults = (data.data || []).filter(
+            item => Number(item.student_id) === studentId
+        );
+
+        if (studentResults.length === 0) {
+            throw new Error("No examination result found. Please complete an examination first.");
+        }
+
+        const result = studentResults[0];
+
+        // Check Pass / Fail
+        const percentage = Number(result.percentage) || 0;
+        const passed = String(result.result_status).toLowerCase() === "pass";
+
+        if (!passed) {
+            throw new Error(
+                "Certificate is not available because your examination result is Fail."
+            );
+        }
+
+        // Show Certificate
+        certificate.style.display = "block";
+
+        document.getElementById("collegeName").textContent =
+            settings.collegeName || "College Name";
+
+        document.getElementById("collegeAddress").textContent =
+            settings.address || "";
+
+        if (settings.collegeLogo) {
+            const logo = document.getElementById("collegeLogo");
+            logo.src = settings.collegeLogo;
+            logo.style.display = "inline-block";
+        }
+
+        document.getElementById("studentName").textContent =
+            result.student_name || profile.name || "Student";
+
+        document.getElementById("rollNumber").textContent =
+            result.roll_number || "N/A";
+
+        document.getElementById("course").textContent =
+            profile.course || "N/A";
+
+        document.getElementById("examName").textContent =
+            result.exam_name || "Examination";
+
+        document.getElementById("subject").textContent =
+            result.subject || "N/A";
+
+        document.getElementById("marks").textContent =
+            result.obtained_marks + " / " + result.total_marks;
+
+        document.getElementById("percentage").textContent =
+            percentage.toFixed(2) + "%";
+
+        document.getElementById("certificateNo").textContent =
+            "Certificate No: NEX-" + String(result.id).padStart(5, "0");
+
+    } catch (error) {
+        certificate.style.display = "none";
+        message.style.display = "block";
+        message.textContent = error.message;
+
+        console.error("Certificate Error:", error);
+    }
+}
+
+loadCertificate();
+</script>
+
+
+
+</body>
+</html>

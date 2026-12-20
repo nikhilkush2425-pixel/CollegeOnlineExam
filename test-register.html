@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration Test</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 450px;
+            margin: 30px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #1e293b;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        #message {
+            margin-top: 20px;
+            padding: 12px;
+            overflow-wrap: anywhere;
+            background: #f8fafc;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>Student Registration Test</h2>
+
+        <form id="registerForm">
+
+            <input type="text" id="name"
+                placeholder="Student Name" required>
+
+            <input type="email" id="email"
+                placeholder="Email Address" required>
+
+            <input type="password" id="password"
+                placeholder="Password (Minimum 6 Characters)" required>
+
+            <input type="text" id="roll"
+                placeholder="Roll Number" required>
+
+            <input type="text" id="course"
+                placeholder="Course (Example: BCA)" required>
+
+            <input type="text" id="semester"
+                placeholder="Semester" required>
+
+            <input type="text" id="mobile"
+                placeholder="Mobile Number" required>
+
+            <button type="submit" id="registerBtn">
+                Register Student
+            </button>
+
+        </form>
+
+        <h3 id="message">Registration Response Here</h3>
+
+    </div>
+
+    <script>
+
+        const form = document.getElementById("registerForm");
+
+        form.addEventListener("submit", async function(e) {
+
+            e.preventDefault();
+
+            const message = document.getElementById("message");
+            const button = document.getElementById("registerBtn");
+
+            const data = {
+                name: document.getElementById("name").value,
+                email: document.getElementById("email").value,
+                password: document.getElementById("password").value,
+                role: "student",
+                roll_number: document.getElementById("roll").value,
+                course: document.getElementById("course").value,
+                semester: document.getElementById("semester").value,
+                mobile: document.getElementById("mobile").value
+            };
+
+            button.disabled = true;
+            button.innerText = "Registering...";
+
+            try {
+
+                const response = await fetch(
+                    "http://localhost:5000/api/auth/register",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(data)
+                    }
+                );
+
+                const responseText = await response.text();
+
+                let result;
+
+                try {
+                    result = JSON.parse(responseText);
+
+                    message.innerText =
+                        "Status: " + response.status +
+                        "\n" + JSON.stringify(result, null, 2);
+
+                } catch (parseError) {
+
+                    message.innerText =
+                        "Status: " + response.status +
+                        "\nServer returned HTML or invalid JSON:\n" +
+                        responseText.substring(0, 1000);
+
+                }
+
+            } catch (error) {
+
+                message.innerText =
+                    "Connection Error: " + error.message;
+
+            } finally {
+
+                button.disabled = false;
+                button.innerText = "Register Student";
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

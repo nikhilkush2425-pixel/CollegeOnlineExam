@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard| College Exam Portal</title>
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+:root {
+    --primary: #1d4ed8;
+    --dark: #10234f;
+    --light: #eff6ff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --white: #ffffff;
+    --border: #e2e8f0;
+}
+
+body {
+    background: #f1f5f9;
+    color: var(--text);
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 260px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: linear-gradient(180deg, #10234f, #172554);
+    color: white;
+    padding: 28px 17px;
+    overflow-y: auto;
+    z-index: 1000;
+    box-shadow: 5px 0 20px rgba(0,0,0,0.08);
+}
+
+.sidebar h2 {
+    text-align: center;
+    font-size: 24px;
+    margin-bottom: 38px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid #ffffff25;
+}
+
+.sidebar a {
+    display: block;
+    color: #dbeafe;
+    text-decoration: none;
+    padding: 14px 16px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: linear-gradient(90deg, #2563eb, #3b82f6);
+    color: white;
+    transform: translateX(4px);
+}
+
+/* MAIN */
+.main {
+    margin-left: 260px;
+    width: calc(100% - 260px);
+    min-height: 100vh;
+    padding: 30px;
+}
+
+/* TOPBAR */
+.topbar {
+    background: white;
+    padding: 20px 25px;
+    border-radius: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+    box-shadow: 0 5px 20px rgba(15,23,42,0.05);
+    border: 1px solid var(--border);
+}
+
+.topbar h2 {
+    color: var(--dark);
+    font-size: 24px;
+}
+
+.logout {
+    background: #ef4444;
+    color: white;
+    border: none;
+    padding: 12px 23px;
+    border-radius: 9px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.logout:hover {
+    background: #b91c1c;
+    transform: translateY(-2px);
+}
+
+/* WELCOME */
+.welcome {
+    margin-bottom: 30px;
+    padding: 28px;
+    background: linear-gradient(120deg, #1d4ed8, #2563eb, #60a5fa);
+    border-radius: 16px;
+    color: white;
+    box-shadow: 0 8px 25px rgba(37,99,235,0.15);
+}
+
+.welcome h1 {
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.welcome p {
+    color: #dbeafe;
+    font-size: 15px;
+}
+
+/* STATISTICS */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 5px 18px rgba(15,23,42,0.05);
+    border: 1px solid var(--border);
+    border-top: 4px solid #2563eb;
+    transition: 0.3s;
+    min-width: 0;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(37,99,235,0.12);
+}
+
+.card h3 {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+.card p {
+    font-size: 34px;
+    font-weight: 800;
+    color: var(--dark);
+}
+
+/* COMMON SECTION */
+.section {
+    background: white;
+    padding: 27px;
+    border-radius: 16px;
+    margin-bottom: 28px;
+    box-shadow: 0 5px 18px rgba(15,23,42,0.04);
+    border: 1px solid var(--border);
+    width: 100%;
+    min-width: 0;
+}
+
+.section h2 {
+    margin-bottom: 22px;
+    color: var(--dark);
+    font-size: 22px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--border);
+}
+
+/* QUICK ACTIONS */
+.actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.action-btn {
+    padding: 19px 15px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s;
+    font-size: 14px;
+}
+
+.action-btn:hover {
+    background: #2563eb;
+    color: white;
+    border-color: #2563eb;
+    transform: translateY(-3px);
+}
+
+/* MANAGEMENT CENTER */
+.management-center {
+    margin-bottom: 32px;
+    width: 100%;
+}
+
+.management-heading {
+    margin-bottom: 23px;
+}
+
+.management-heading h2 {
+    font-size: 27px;
+    color: var(--dark);
+    margin-bottom: 8px;
+}
+
+.management-heading p {
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.management-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.management-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    background: white;
+    padding: 25px;
+    min-height: 225px;
+    border-radius: 15px;
+    text-decoration: none;
+    color: var(--dark);
+    border: 1px solid var(--border);
+    box-shadow: 0 5px 18px rgba(15,23,42,0.05);
+    transition: 0.3s;
+}
+
+.management-card:hover {
+    transform: translateY(-6px);
+    border-color: #3b82f6;
+    box-shadow: 0 12px 25px rgba(37,99,235,0.12);
+}
+
+.management-card span {
+    font-size: 35px;
+    margin-bottom: 17px;
+}
+
+.management-card h3 {
+    font-size: 19px;
+    margin-bottom: 10px;
+}
+
+.management-card p {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--muted);
+    flex-grow: 1;
+}
+
+.management-card strong {
+    display: inline-block;
+    margin-top: 17px;
+    color: var(--primary);
+}
+
+/* COLLEGE SETTINGS CARD */
+.management-grid > .action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100px;
+    text-align: center;
+    text-decoration: none;
+    font-size: 17px;
+}
+
+/* TABLES */
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 10px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 620px;
+}
+
+th, td {
+    padding: 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+th {
+    background: #eff6ff;
+    color: #1e40af;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+td {
+    color: #334155;
+    font-size: 14px;
+}
+
+tbody tr {
+    transition: 0.2s;
+}
+
+tbody tr:hover {
+    background: #f8fafc;
+}
+
+/* MOBILE MENU */
+.menu-btn {
+    display: none;
+    background: var(--dark);
+    color: white;
+    border: none;
+    padding: 11px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1100px) {
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .management-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+    }
+
+    .sidebar.show {
+        transform: translateX(0);
+    }
+
+    .main {
+        margin-left: 0;
+        width: 100%;
+        padding: 15px;
+    }
+
+    .menu-btn {
+        display: block;
+    }
+
+    .topbar {
+        flex-wrap: wrap;
+        padding: 16px;
+    }
+
+    .topbar h2 {
+        font-size: 19px;
+    }
+
+    .welcome {
+        padding: 22px;
+    }
+
+    .welcome h1 {
+        font-size: 23px;
+    }
+
+    .actions,
+    .management-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section {
+        padding: 18px;
+    }
+
+    .section h2 {
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 450px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        padding: 20px;
+    }
+
+    .management-heading h2 {
+        font-size: 23px;
+    }
+
+    .topbar {
+        align-items: flex-start;
+    }
+
+    .logout {
+        padding: 10px 15px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+    <h2>🎓 Admin Panel</h2>
+    <a href="admin-dashboard.html" class="active">Dashboard</a>
+    <a href="manage-students.html">Students</a>
+    <a href="manage-teachers.html">Teachers</a>
+    <a href="manage-exams.html">Examinations</a>
+    <a href="admin-reports.html">Results &amp; Reports</a>
+    <a href="index.html">Main Website</a>
+</aside>
+
+<!-- MAIN CONTENT: all sections are direct children of main -->
+<main class="main">
+
+    <header class="topbar">
+        <button class="menu-btn" type="button" onclick="toggleMenu()">☰ Menu</button>
+        <h2>Admin Dashboard</h2>
+        <button class="logout" type="button" onclick="logout()">Logout</button>
+    </header>
+
+    <section class="welcome">
+        <h1>Welcome, Nikhil sir! 👋</h1>
+        <p>Manage your college online examination system.</p>
+    </section>
+
+    <!-- STATISTICS -->
+    <section class="stats">
+        <div class="card">
+            <h3>Total Students</h3>
+            <p id="totalStudents">0</p>
+        </div>
+        <div class="card">
+            <h3>Total Teachers</h3>
+            <p id="totalTeachers">0</p>
+        </div>
+        <div class="card">
+            <h3>Total Examinations</h3>
+            <p id="totalExams">0</p>
+        </div>
+        <div class="card">
+            <h3>Total Results</h3>
+            <p id="totalResults">0</p>
+        </div>
+    </section>
+
+    <!-- QUICK ACTIONS -->
+    <section class="section">
+        <h2>Quick Actions</h2>
+        <div class="actions">
+            <button class="action-btn" type="button" onclick="openPage('manage-students.html')">➕ Add Student</button>
+            <button class="action-btn" type="button" onclick="openPage('manage-teachers.html')">👨‍🏫 Add Teacher</button>
+            <button class="action-btn" type="button" onclick="openPage('manage-exams.html')">📝 Create Examination</button>
+            <button class="action-btn" type="button" onclick="openPage('manage-questions.html')">📚 Manage Questions</button>
+            <button class="action-btn" type="button" onclick="openPage('admin-reports.html')">📊 View Results</button>
+            <button class="action-btn" type="button" onclick="openPage('manage-notices.html')">📢 Manage Notices</button>
+        </div>
+    </section>
+
+    <!-- MANAGEMENT CENTER -->
+    <section class="management-center">
+        <div class="management-heading">
+            <h2>⚙️ Management Center</h2>
+            <p>Manage your college system from one place.</p>
+        </div>
+
+        <div class="management-grid">
+            <a href="manage-students.html" class="management-card">
+                <span>👨‍🎓</span>
+                <h3>Manage Students</h3>
+                <p>Add, edit and manage student records.</p>
+                <strong>Open Section →</strong>
+            </a>
+
+            <a href="manage-teachers.html" class="management-card">
+                <span>👨‍🏫</span>
+                <h3>Manage Teachers</h3>
+                <p>Manage teacher details and information.</p>
+                <strong>Open Section →</strong>
+            </a>
+
+            <a href="manage-exams.html" class="management-card">
+                <span>📝</span>
+                <h3>Manage Exams</h3>
+                <p>Create and manage college examinations.</p>
+                <strong>Open Section →</strong>
+            </a>
+
+            <a href="manage-questions.html" class="management-card">
+                <span>❓</span>
+                <h3>Manage Questions</h3>
+                <p>Manage questions and answer options.</p>
+                <strong>Open Section →</strong>
+            </a>
+
+            <a href="manage-notices.html" class="management-card">
+                <span>📢</span>
+                <h3>Manage Notices</h3>
+                <p>Publish and manage college announcements.</p>
+                <strong>Open Section →</strong>
+            </a>
+
+            <a href="admin-reports.html" class="management-card">
+                <span>📊</span>
+                <h3>View Reports</h3>
+                <p>Check examination and student reports.</p>
+                <strong>Open Section →</strong>
+            </a>
+            <a href="college-settings.html" class="action-btn">
+          🏫 College Settings
+          </a>
+        </div>
+    </section>
+
+    <!-- RECENT STUDENTS -->
+    <section class="section" id="students">
+        <h2>Recent Students</h2>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Student ID</th>
+                        <th>Course</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="recentStudentsBody">
+                    <tr><td colspan="4">Loading students...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- RECENT TEACHERS -->
+    <section class="section" id="teachers">
+        <h2>Recent Teachers</h2>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Teacher ID</th>
+                        <th>Department</th>
+                        <th>Subject</th>
+                    </tr>
+                </thead>
+                <tbody id="recentTeachersBody">
+                    <tr><td colspan="4">Loading teachers...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- RECENT EXAMINATIONS -->
+    <section class="section" id="examinations">
+        <h2>Recent Examinations</h2>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Exam Name</th>
+                        <th>Subject</th>
+                        <th>Course</th>
+                        <th>Exam Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="recentExamsBody">
+                    <tr><td colspan="5">Loading examinations...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- RECENT RESULTS -->
+    <section class="section" id="results">
+        <h2>Recent Examination Results</h2>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Exam Name</th>
+                        <th>Total Marks</th>
+                        <th>Obtained Marks</th>
+                        <th>Percentage</th>
+                        <th>Result</th>
+                    </tr>
+                </thead>
+                <tbody id="recentResultsBody">
+                    <tr><td colspan="6">Loading results...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<script>
+    const adminUser = JSON.parse(localStorage.getItem("adminUser"));
+
+if (!adminUser || adminUser.role !== "admin") {
+    alert("Access Denied! Please Login as Admin.");
+    window.location.replace("admin-login.html");
+}
+function toggleMenu() {
+    document.getElementById("sidebar").classList.toggle("show");
+}
+
+function logout() {
+    localStorage.removeItem("adminUser");
+    window.location.replace("admin-login.html");
+}
+
+function openPage(page) {
+    window.location.href = page;
+}
+
+function getLocalData(key) {
+    try {
+        const data = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(data) ? data : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function addCell(row, value) {
+    const cell = document.createElement("td");
+    cell.textContent = value;
+    row.appendChild(cell);
+}
+
+function showEmptyRow(tbody, message, columnCount) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = columnCount;
+    cell.textContent = message;
+    row.appendChild(cell);
+    tbody.replaceChildren(row);
+}
+
+function updateDashboardStats() {
+    const students = getLocalData("collegeStudents");
+    const teachers = getLocalData("collegeTeachers");
+    const exams = getLocalData("collegeExams");
+    const history = getLocalData("studentExamHistory");
+    const latestResult = localStorage.getItem("examResult");
+
+    document.getElementById("totalStudents").textContent = students.length;
+    document.getElementById("totalTeachers").textContent = teachers.length;
+    document.getElementById("totalExams").textContent = exams.length;
+
+    let resultCount = history.length;
+    if (resultCount === 0 && latestResult) {
+        resultCount = 1;
+    }
+    document.getElementById("totalResults").textContent = resultCount;
+}
+
+async function displayRecentResults() {
+
+    const tbody = document.getElementById("recentResultsBody");
+
+    try {
+
+        const response = await fetch("http://localhost:5000/api/results");
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Results loading failed");
+        }
+
+        const results = result.data || [];
+
+        // Update Total Results
+        document.getElementById("totalResults").textContent = results.length;
+
+        if (results.length === 0) {
+            showEmptyRow(tbody, "No examination results available.", 6);
+            return;
+        }
+
+        tbody.replaceChildren();
+
+        results.slice(0, 5).forEach(item => {
+
+            const row = document.createElement("tr");
+
+            addCell(row, item.student_name || "—");
+            addCell(row, item.exam_name || "—");
+            addCell(row, item.total_marks);
+            addCell(row, item.obtained_marks);
+            addCell(row, Number(item.percentage).toFixed(2) + "%");
+            addCell(row, item.result_status || "—");
+
+            tbody.appendChild(row);
+        });
+
+    } catch (error) {
+
+        console.error("Results Loading Error:", error);
+
+        showEmptyRow(
+            tbody,
+            "Unable to load results. Please check Backend Server.",
+            6
+        );
+    }
+}
+
+
+async function displayRecentStudents() {
+    const tbody = document.getElementById("recentStudentsBody");
+
+    try {
+        const response = await fetch("http://localhost:5000/api/students");
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Students loading failed");
+        }
+
+        const students = result.data || [];
+
+        document.getElementById("totalStudents").textContent = students.length;
+
+        if (students.length === 0) {
+            showEmptyRow(tbody, "No students available.", 4);
+            return;
+        }
+
+        tbody.replaceChildren();
+
+        students.slice(0, 5).forEach(student => {
+            const row = document.createElement("tr");
+
+            addCell(row, student.name || "—");
+            addCell(row, student.roll_number || "—");
+            addCell(row, student.course || "—");
+            addCell(row, student.status || "Active");
+
+            tbody.appendChild(row);
+        });
+
+    } catch (error) {
+        console.error("Students Loading Error:", error);
+        showEmptyRow(tbody, "Unable to load students. Check Backend Server.", 4);
+    }
+}
+
+
+
+function displayRecentExams() {
+    const tbody = document.getElementById("recentExamsBody");
+    const exams = getLocalData("collegeExams");
+
+    if (exams.length === 0) {
+        showEmptyRow(tbody, "No examinations added yet.", 5);
+        return;
+    }
+
+    tbody.replaceChildren();
+    exams.slice(-5).reverse().forEach(exam => {
+        const row = document.createElement("tr");
+        addCell(row, exam.examName || "—");
+        addCell(row, exam.subject || "—");
+        addCell(row, exam.course || "—");
+        addCell(row, exam.examDate || "—");
+        addCell(row, exam.examStatus || "Upcoming");
+        tbody.appendChild(row);
+    });
+}
+
+function displayRecentResults() {
+    const tbody = document.getElementById("recentResultsBody");
+    const history = getLocalData("studentExamHistory");
+    let results = history;
+
+    if (results.length === 0) {
+        try {
+            const latestResult = JSON.parse(localStorage.getItem("examResult") || "null");
+            if (latestResult) {
+                results = [latestResult];
+            }
+        } catch (error) {
+            results = [];
+        }
+    }
+
+    if (results.length === 0) {
+        showEmptyRow(tbody, "No examination results available.", 6);
+        return;
+    }
+
+    tbody.replaceChildren();
+    results.slice(-5).reverse().forEach(result => {
+        const total = Number(
+            result.totalMarks ?? result.total ?? result.totalQuestions ?? 0
+        );
+        const obtained = Number(
+            result.obtainedMarks ?? result.score ?? result.correct ?? 0
+        );
+        const percentage = Number(
+            result.percentage ?? (total > 0 ? (obtained / total) * 100 : 0)
+        );
+        const status = result.result || result.status ||
+            (percentage >= 40 ? "Pass" : "Fail");
+
+        const row = document.createElement("tr");
+        addCell(row, result.studentName || result.name || "—");
+        addCell(row, result.examName || result.exam || "Examination");
+        addCell(row, total);
+        addCell(row, obtained);
+        addCell(row, percentage.toFixed(2) + "%");
+        addCell(row, status);
+        tbody.appendChild(row);
+    });
+}
+
+function initializeDashboard() {
+    updateDashboardStats();
+    displayRecentStudents();
+    displayRecentTeachers();
+    displayRecentExams();
+    displayRecentResults();
+}
+
+initializeDashboard();
+</script>
+
+</body>
+</html>
