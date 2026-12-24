@@ -9,6 +9,7 @@ const pool = mysql.createPool({
     database: process.env.DB_NAME,
     // Railway's private network is already encrypted, so fetching MySQL's key over it is safe.
     allowPublicKeyRetrieval: true,
+    enableKeepAlive: true,
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0
