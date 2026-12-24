@@ -1,0 +1,1226 @@
+
+const jwt = require("jsonwebtoken");
+const express = require("express");
+const bcrypt = require("bcrypt");
+const db = require("../db");
+
+const router = express.Router();
+
+// ===============================
+// TEST AUTHENTICATION API
+// ===============================
+router.get("/test", (req, res) => {
+    res.json({
+        success: true,
+        message: "Authentication Route Working!"
+    });
+});
+
+// ===============================
+// REGISTER API
+// ===============================
+router.post("/register", async (req, res) => {
+    const {
+        name,
+        email,
+        password,
+        role,
+        roll_number,
+        course,
+        semester,
+        mobile,
+        teacher_id,
+        department,
+        subject
+    } = req.body;
+
+    if (!name || !email || !password || !role) {
+        return res.status(400).json({
+            success: false,
+            message: "All basic fields are required"
+        });
+    }
+
+    if (!["student", "teacher"].includes(role)) {
+        return res.status(400).json({
+            success: false,
+            message: "Only student and teacher registration is allowed"
+        });
+    }
+
+    if (password.length < 6) {
+        return res.status(400).json({
+            success: false,
+            message: "Password must be at least 6 characters"
+        });
+    }
+
+    const connection = await db.getConnection();
+
+    try {
+        await connection.beginTransaction();
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        const [userResult] = await connection.query(
+            `INSERT INTO users (name, email, password, role)
+             VALUES (?, ?, ?, ?)`,
+            [name, email, hashedPassword, role]
+        );
+
+        const userId = userResult.insertId;
+
+        if (role === "student") {
+            if (!roll_number || !course || !semester || !mobile) {
+                await connection.rollback();
+
+                return res.status(400).json({
+                    success: false,
+                    message: "Student details are required"
+                });
+            }
+
+            await connection.query(
+                `INSERT INTO students
+                (user_id, roll_number, course, semester, mobile)
+                VALUES (?, ?, ?, ?, ?)`,
+                [userId, roll_number, course, semester, mobile]
+            );
+        }
+
+        if (role === "teacher") {
+            if (!teacher_id || !department || !subject) {
+                await connection.rollback();
+
+                return res.status(400).json({
+                    success: false,
+                    message: "Teacher details are required"
+                });
+            }
+
+            await connection.query(
+                `INSERT INTO teachers
+                (user_id, teacher_id, department, subject)
+                VALUES (?, ?, ?, ?)`,
+                [userId, teacher_id, department, subject]
+            );
+        }
+
+        await connection.commit();
+
+        return res.status(201).json({
+            success: true,
+            message: "Registration successful!",
+            user: {
+                id: userId,
+                name,
+                email,
+                role
+            }
+        });
+
+    } catch (error) {
+        await connection.rollback();
+
+        console.error("REGISTER ERROR:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Registration failed"
+        });
+
+    } finally {
+        connection.release();
+    }
+});
+
+// ===============================
+// LOGIN API - JWT TOKEN
+// ===============================
+router.post("/login", async (req, res) => {
+    console.log("LOGIN REQUEST RECEIVED");
+
+    const { email, password, role } = req.body;
+
+    if (!email || !password || !role) {
+        return res.status(400).json({
+            success: false,
+            message: "Email, password and role are required"
+        });
+    }
+
+    try {
+        if (!process.env.JWT_SECRET) {
+            return res.status(500).json({
+                success: false,
+                message: "Server authentication configuration error"
+            });
+        }
+
+        const [users] = await db.query(
+            "SELECT * FROM users WHERE email = ? AND role = ?",
+            [email, role]
+        );
+
+        if (users.length === 0) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid email, password or role"
+            });
+        }
+
+        const user = users[0];
+
+        const passwordMatch = await bcrypt.compare(
+            password,
+            user.password
+        );
+
+        if (!passwordMatch) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid email, password or role"
+            });
+        }
+
+        let profile = null;
+
+        if (role === "student") {
+            const [rows] = await db.query(
+                "SELECT * FROM students WHERE user_id = ?",
+                [user.id]
+            );
+
+            profile = rows[0] || null;
+        }
+
+        if (role === "teacher") {
+            const [rows] = await db.query(
+                "SELECT * FROM teachers WHERE user_id = ?",
+                [user.id]
+            );
+
+            profile = rows[0] || null;
+        }
+
+        const token = jwt.sign(
+            {
+                id: user.id,
+                email: user.email,
+                role: user.role
+            },
+            process.env.JWT_SECRET,
+            { expiresIn: "8h" }
+        );
+
+        console.log("TOKEN GENERATED:", Boolean(token));
+        console.log("RESPONSE WILL SEND TOKEN:", Boolean(token));
+
+        return res.status(200).json({
+            success: true,
+            message: "Login successful!",
+            token: token,
+            user: {
+                id: user.id,
+                name: user.name,
+                email: user.email,
+                role: user.role
+            },
+            profile: profile
+        });
+
+    } catch (error) {
+        console.error("LOGIN ERROR:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Login failed"
+        });
+    }
+});
+
+module.exports = router;
+
+const express = require("express");
+const db = require("../db");
+
+const router = express.Router();
+
+// Verify Certificate
+router.get("/verify/:certificateNo", async (req, res) => {
+    try {
+        const certificateNo = req.params.certificateNo.trim();
+
+        // Certificate format: NEX-00001
+        const match = certificateNo.match(/^NEX-(\d+)$/i);
+
+        if (!match) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid certificate number."
+            });
+        }
+
+        const resultId = Number(match[1]);
+
+        const [rows] = await db.query(`
+            SELECT
+                r.id,
+                r.total_marks,
+                r.obtained_marks,
+                r.percentage,
+                r.result_status,
+                r.submitted_at,
+                u.name AS student_name,
+                s.roll_number,
+                s.course,
+                e.exam_name,
+                e.subject
+            FROM results r
+            JOIN students s ON r.student_id = s.id
+            JOIN users u ON s.user_id = u.id
+            JOIN exams e ON r.exam_id = e.id
+            WHERE r.id = ?
+            AND LOWER(r.result_status) = 'pass'
+        `, [resultId]);
+
+        if (rows.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "Certificate not found or result is not eligible."
+            });
+        }
+
+        res.json({
+            success: true,
+            message: "Certificate is valid!",
+            data: {
+                certificateNo: "NEX-" + String(rows[0].id).padStart(5, "0"),
+                ...rows[0]
+            }
+        });
+
+    } catch (error) {
+        console.error("Certificate Verification Error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Certificate verification failed."
+        });
+    }
+});
+
+module.exports = router;
+
+// GET ALL EXAMS
+// Admin: All exams
+// Teacher: Own exams only
+// Student: View available exams
+const express = require("express");
+const router = express.Router();
+const db = require("../db");
+
+const {
+    verifyToken,
+    allowRoles
+} = require("../middleware/authMiddleware");
+router.get(
+    "/",
+    verifyToken,
+    allowRoles("admin", "teacher", "student"),
+    async (req, res) => {
+
+        try {
+
+            let sql = "SELECT * FROM exams";
+            let params = [];
+
+            if (req.user.role === "teacher") {
+                sql += " WHERE created_by_user_id = ?";
+                params.push(req.user.id);
+            }
+
+            if (req.user.role === "student") {
+                sql += " WHERE course = (SELECT course FROM students WHERE user_id = ?)";
+                params.push(req.user.id);
+            }
+
+            sql += " ORDER BY id DESC";
+
+            const [exams] = await db.query(sql, params);
+
+            res.json({
+                success: true,
+                data: exams
+            });
+
+        } catch (error) {
+
+            console.error("GET EXAMS ERROR:", error);
+
+            res.status(500).json({
+                success: false,
+                message: "Failed to fetch examinations."
+            });
+
+        }
+    }
+);
+
+
+
+// ADD EXAM
+
+router.post(
+    "/",
+    verifyToken,
+    allowRoles("admin", "teacher"),
+    async (req, res) => {
+
+        try {
+
+            const {
+                examName,
+                subject,
+                course,
+                semester,
+                examDate,
+                duration,
+                totalMarks,
+                examStatus
+            } = req.body;
+
+            if (
+                !examName || !subject || !course ||
+                !semester || !examDate || !duration ||
+                !totalMarks || !examStatus
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Please fill all examination fields."
+                });
+            }
+
+            const [result] = await db.query(
+                `INSERT INTO exams
+                (
+                    exam_name,
+                    subject,
+                    course,
+                    semester,
+                    exam_date,
+                    duration,
+                    total_marks,
+                    status,
+                    created_by_user_id
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                [
+                    examName,
+                    subject,
+                    course,
+                    semester,
+                    examDate,
+                    Number(duration),
+                    Number(totalMarks),
+                    examStatus,
+                    req.user.id
+                ]
+            );
+
+            res.status(201).json({
+                success: true,
+                message: "Examination added successfully!",
+                examId: result.insertId
+            });
+
+        } catch (error) {
+
+            console.error(error);
+
+            res.status(500).json({
+                success: false,
+                message: "Failed to add examination."
+            });
+
+        }
+    }
+);
+
+
+// UPDATE EXAM
+
+router.put(
+    "/:id",
+    verifyToken,
+    allowRoles("admin", "teacher"),
+    async (req, res) => {
+
+        try {
+
+            const examId = Number(req.params.id);
+
+            if (!Number.isInteger(examId) || examId < 1) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid examination ID."
+                });
+            }
+
+            const {
+                examName,
+                subject,
+                course,
+                semester,
+                examDate,
+                duration,
+                totalMarks,
+                examStatus
+            } = req.body;
+
+            if (
+                !examName || !subject || !course ||
+                !semester || !examDate || !duration ||
+                !totalMarks || !examStatus
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Please fill all examination fields."
+                });
+            }
+
+            let sql = `
+                UPDATE exams SET
+                    exam_name = ?,
+                    subject = ?,
+                    course = ?,
+                    semester = ?,
+                    exam_date = ?,
+                    duration = ?,
+                    total_marks = ?,
+                    status = ?
+                WHERE id = ?
+            `;
+
+            let params = [
+                examName,
+                subject,
+                course,
+                semester,
+                examDate,
+                Number(duration),
+                Number(totalMarks),
+                examStatus,
+                examId
+            ];
+
+            if (req.user.role === "teacher") {
+                sql += " AND created_by_user_id = ?";
+                params.push(req.user.id);
+            }
+
+            const [result] = await db.query(sql, params);
+
+            if (result.affectedRows === 0) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Exam not found or you are not allowed to update it."
+                });
+            }
+
+            res.json({
+                success: true,
+                message: "Examination updated successfully!"
+            });
+
+        } catch (error) {
+
+            console.error(error);
+
+            res.status(500).json({
+                success: false,
+                message: "Failed to update examination."
+            });
+
+        }
+    }
+);
+
+
+// DELETE EXAM
+
+router.delete(
+    "/:id",
+    verifyToken,
+    allowRoles("admin", "teacher"),
+    async (req, res) => {
+
+        try {
+
+            const examId = Number(req.params.id);
+
+            if (!Number.isInteger(examId) || examId < 1) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid examination ID."
+                });
+            }
+
+            let sql = "DELETE FROM exams WHERE id = ?";
+            let params = [examId];
+
+            if (req.user.role === "teacher") {
+                sql += " AND created_by_user_id = ?";
+                params.push(req.user.id);
+            }
+
+            const [result] = await db.query(sql, params);
+
+            if (result.affectedRows === 0) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Exam not found or you are not allowed to delete it."
+                });
+            }
+
+            res.json({
+                success: true,
+                message: "Examination deleted successfully!"
+            });
+
+        } catch (error) {
+
+            console.error(error);
+
+            res.status(500).json({
+                success: false,
+                message: "Failed to delete examination. It may contain questions or results."
+            });
+
+        }
+    }
+);
+
+module.exports = router;
+
+const express = require("express");
+const router = express.Router();
+const db = require("../db");
+
+const {
+    verifyToken,
+    allowRoles
+} = require("../middleware/authMiddleware");
+
+
+// GET QUESTIONS
+// Admin: All questions
+// Teacher: Only own questions
+
+
+router.get(
+    "/",
+    verifyToken,
+    allowRoles("admin", "teacher", "student"),
+    async (req, res) => {
+
+        try {
+
+            let sql = `
+                SELECT
+                    q.id,
+                    e.subject,
+                    q.question,
+                    q.option_a,
+                    q.option_b,
+                    q.option_c,
+                    q.option_d,
+                    q.marks
+            `;
+
+            // Correct answer केवल Admin और Teacher को
+            if (req.user.role !== "student") {
+                sql = sql.replace(
+                    "q.marks",
+                    "q.marks, q.correct_answer"
+                );
+            }
+
+            sql += `
+                FROM questions q
+                JOIN exams e ON q.exam_id = e.id
+            `;
+
+            let params = [];
+
+            if (req.user.role === "teacher") {
+                sql += " WHERE q.created_by_user_id = ?";
+                params.push(req.user.id);
+            }
+
+            sql += " ORDER BY q.id DESC";
+
+            const [questions] = await db.query(sql, params);
+
+            res.json({
+                success: true,
+                data: questions
+            });
+
+        } catch (error) {
+
+            console.error("Fetch Questions Error:", error);
+
+            res.status(500).json({
+                success: false,
+                message: "Failed to fetch questions."
+            });
+        }
+    }
+);
+
+
+
+// ADD QUESTION
+
+router.post(
+    "/",
+    verifyToken,
+    allowRoles("admin", "teacher"),
+    async (req, res) => {
+
+        try {
+
+            const {
+                subject,
+                question,
+                optionA,
+                optionB,
+                optionC,
+                optionD,
+                correctAnswer,
+                marks
+            } = req.body;
+
+            if (
+                !subject || !question ||
+                !optionA || !optionB ||
+                !optionC || !optionD ||
+                !["A", "B", "C", "D"].includes(correctAnswer) ||
+                !Number.isInteger(Number(marks)) ||
+                Number(marks) < 1
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Please provide valid question details."
+                });
+            }
+
+            let examSQL = `
+                SELECT id FROM exams
+                WHERE LOWER(TRIM(subject)) = LOWER(TRIM(?))
+            `;
+
+            let examParams = [subject];
+
+            if (req.user.role === "teacher") {
+                examSQL += " AND created_by_user_id = ?";
+                examParams.push(req.user.id);
+            }
+
+            examSQL += " ORDER BY id DESC LIMIT 1";
+
+            const [exams] = await db.query(examSQL, examParams);
+
+            if (exams.length === 0) {
+                return res.status(404).json({
+                    success: false,
+                    message: "No examination found for this subject that you are allowed to use."
+                });
+            }
+
+            await db.query(
+                `INSERT INTO questions
+                (
+                    exam_id,
+                    question,
+                    option_a,
+                    option_b,
+                    option_c,
+                    option_d,
+                    correct_answer,
+                    marks,
+                    created_by_user_id
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                [
+                    exams[0].id,
+                    question,
+                    optionA,
+                    optionB,
+                    optionC,
+                    optionD,
+                    correctAnswer,
+                    Number(marks),
+                    req.user.id
+                ]
+            );
+
+            res.status(201).json({
+                success: true,
+                message: "Question added successfully!"
+            });
+
+        } catch (error) {
+
+            console.error(error);
+
+            res.status(500).json({
+                success: false,
+                message: "Failed to add question."
+            });
+
+        }
+    }
+);
+
+
+// UPDATE QUESTION
+// Admin can update all.
+// Teacher can update only own questions.
+
+router.put(
+    "/:id",
+    verifyToken,
+    allowRoles("admin", "teacher"),
+    async (req, res) => {
+
+        try {
+
+            const questionId = Number(req.params.id);
+
+            if (!Number.isInteger(questionId) || questionId < 1) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid question ID."
+                });
+            }
+
+            const {
+                subject,
+                question,
+                optionA,
+                optionB,
+                optionC,
+                optionD,
+                correctAnswer,
+                marks
+            } = req.body;
+
+            if (
+                !subject || !question ||
+                !optionA || !optionB ||
+                !optionC || !optionD ||
+                !["A", "B", "C", "D"].includes(correctAnswer) ||
+                !Number.isInteger(Number(marks)) ||
+                Number(marks) < 1
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Please provide valid question details."
+                });
+            }
+
+            const [existing] = await db.query(
+                "SELECT id, created_by_user_id FROM questions WHERE id = ?",
+                [questionId]
+            );
+
+            if (existing.length === 0) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Question not found."
+                });
+            }
+
+            if (
+                req.user.role === "teacher" &&
+                existing[0].created_by_user_id !== req.user.id
+            ) {
+                return res.status(403).json({
+                    success: false,
+                    message: "You can edit only your own questions."
+                });
+            }
+
+            let examSQL = `
+                SELECT id FROM exams
+                WHERE LOWER(TRIM(subject)) = LOWER(TRIM(?))
+            `;
+
+            let examParams = [subject];
+
+            if (req.user.role === "teacher") {
+                examSQL += " AND created_by_user_id = ?";
+                examParams.push(req.user.id);
+            }
+
+            examSQL += " ORDER BY id DESC LIMIT 1";
+
+            const [exams] = await db.query(examSQL, examParams);
+
+            if (exams.length === 0) {
+                return res.status(404).json({
+                    success: false,
+                    message: "No permitted examination found for this subject."
+                });
+            }
+
+            await db.query(
+                `UPDATE questions SET
+                    exam_id = ?,
+                    question = ?,
+                    option_a = ?,
+                    option_b = ?,
+                    option_c = ?,
+                    option_d = ?,
+                    correct_answer = ?,
+                    marks = ?
+                WHERE id = ?`,
+                [
+                    exams[0].id,
+                    question,
+                    optionA,
+                    optionB,
+                    optionC,
+                    optionD,
+                    correctAnswer,
+                    Number(marks),
+                    questionId
+                ]
+            );
+
+            res.json({
+                success: true,
+                message: "Question updated successfully!"
+            });
+
+        } catch (error) {
+
+            console.error(error);
+
+            res.status(500).json({
+                success: false,
+                message: "Failed to update question."
+            });
+
+        }
+    }
+);
+
+
+// DELETE QUESTION
+// Admin can delete all.
+// Teacher can delete only own questions.
+
+router.delete(
+    "/:id",
+    verifyToken,
+    allowRoles("admin", "teacher"),
+    async (req, res) => {
+
+        try {
+
+            const questionId = Number(req.params.id);
+
+            if (!Number.isInteger(questionId) || questionId < 1) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid question ID."
+                });
+            }
+
+            let sql = "DELETE FROM questions WHERE id = ?";
+            let params = [questionId];
+
+            if (req.user.role === "teacher") {
+                sql += " AND created_by_user_id = ?";
+                params.push(req.user.id);
+            }
+
+            const [result] = await db.query(sql, params);
+
+            if (result.affectedRows === 0) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Question not found or you are not allowed to delete it."
+                });
+            }
+
+            res.json({
+                success: true,
+                message: "Question deleted successfully!"
+            });
+
+        } catch (error) {
+
+            console.error(error);
+
+            res.status(500).json({
+                success: false,
+                message: "Failed to delete question."
+            });
+
+        }
+    }
+);
+
+module.exports = router;
+
+const express = require("express");
+const router = express.Router();
+const db = require("../db");
+const {
+    verifyToken,
+    allowRoles
+} = require("../middleware/authMiddleware");
+
+// Save student exam result
+
+router.post(
+    "/",
+    verifyToken,
+    allowRoles("student"),
+    async (req, res) => {
+        try {
+            const { examId, answers } = req.body;
+
+            if (!Number.isInteger(Number(examId)) ||
+                Number(examId) <= 0 ||
+                !Array.isArray(answers)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid exam submission."
+                });
+            }
+
+            // Get logged-in student's database ID
+            const [students] = await db.execute(
+                "SELECT id FROM students WHERE user_id = ?",
+                [req.user.id]
+            );
+
+            if (students.length === 0) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Student profile not found."
+                });
+            }
+
+            const studentDbId = students[0].id;
+
+            // Get correct answers directly from database
+            const [questions] = await db.execute(
+                `SELECT id, correct_answer, marks
+                 FROM questions
+                 WHERE exam_id = ?`,
+                [Number(examId)]
+            );
+
+            if (questions.length === 0) {
+                return res.status(404).json({
+                    success: false,
+                    message: "No questions found for this exam."
+                });
+            }
+
+            const answerMap = new Map();
+
+            for (const item of answers) {
+                const questionId = Number(item.questionId);
+                const selectedOption = item.selectedOption;
+
+                if (
+                    !Number.isInteger(questionId) ||
+                    (selectedOption !== null &&
+                     ![0, 1, 2, 3].includes(selectedOption)) ||
+                    answerMap.has(questionId)
+                ) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "Invalid answer data."
+                    });
+                }
+
+                answerMap.set(questionId, selectedOption);
+            }
+
+            const optionLetters = ["A", "B", "C", "D"];
+
+            let correct = 0;
+            let wrong = 0;
+            let unanswered = 0;
+            let totalMarks = 0;
+            let obtainedMarks = 0;
+
+            for (const question of questions) {
+                const marks = Number(question.marks) || 1;
+                totalMarks += marks;
+
+                const selected = answerMap.get(question.id);
+
+                if (selected === undefined || selected === null) {
+                    unanswered++;
+                    continue;
+                }
+
+                if (
+                    optionLetters[selected] ===
+                    String(question.correct_answer).trim().toUpperCase()
+                ) {
+                    correct++;
+                    obtainedMarks += marks;
+                } else {
+                    wrong++;
+                }
+            }
+
+            const percentage = totalMarks > 0
+                ? Number(((obtainedMarks / totalMarks) * 100).toFixed(2))
+                : 0;
+
+            const resultStatus = percentage >= 40 ? "Pass" : "Fail";
+
+            const [saved] = await db.execute(
+                `INSERT INTO results
+                (student_id, exam_id, total_marks, obtained_marks,
+                 percentage, result_status)
+                VALUES (?, ?, ?, ?, ?, ?)`,
+                [
+                    studentDbId,
+                    Number(examId),
+                    totalMarks,
+                    obtainedMarks,
+                    percentage,
+                    resultStatus
+                ]
+            );
+
+            res.status(201).json({
+                success: true,
+                message: "Exam result checked and saved successfully!",
+                resultId: saved.insertId,
+                totalMarks,
+                obtainedMarks,
+                percentage,
+                resultStatus,
+                correct,
+                wrong,
+                unanswered
+            });
+
+        } catch (error) {
+            console.error("Save Result Error:", error);
+
+            res.status(500).json({
+                success: false,
+                message: "Failed to check and save exam result."
+            });
+        }
+    }
+);
+
+
+// Get all exam results for Admin
+
+router.get("/", verifyToken, allowRoles("admin", "student"), async (req, res) => {
+    try {
+        let query = `
+            SELECT
+                r.id,
+                r.student_id,
+                r.exam_id,
+                r.total_marks,
+                r.obtained_marks,
+                r.percentage,
+                r.result_status,
+                r.submitted_at,
+                u.name AS student_name,
+                s.roll_number,
+                e.exam_name,
+                e.subject
+            FROM results r
+            JOIN students s ON r.student_id = s.id
+            JOIN users u ON s.user_id = u.id
+            JOIN exams e ON r.exam_id = e.id
+        `;
+
+        let params = [];
+
+        if (req.user.role === "student") {
+            query += " WHERE s.user_id = ?";
+            params.push(req.user.id);
+        }
+
+        query += " ORDER BY r.submitted_at DESC";
+
+        const [results] = await db.execute(query, params);
+
+        res.json({
+            success: true,
+            data: results
+        });
+
+    } catch (error) {
+        console.error("Fetch Results Error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Failed to fetch exam results."
+        });
+    }
+});
+
+module.exports = router;
+
+const express = require("express");
+const db = require("../db");
+
+const router = express.Router();
+
+// Get All Students
+router.get("/", async (req, res) => {
+    try {
+        const [students] = await db.query(`
+            SELECT
+                s.id,
+                s.user_id,
+                s.roll_number,
+                s.course,
+                s.semester,
+                s.mobile,
+                u.name AS name,
+                'Active' AS status
+            FROM students s
+            JOIN users u ON s.user_id = u.id
+            ORDER BY s.id DESC
+        `);
+
+        res.json({
+            success: true,
+            message: "Students fetched successfully!",
+            data: students
+        });
+
+    } catch (error) {
+        console.error("Students API Error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Unable to fetch students",
+            error: error.message
+        });
+    }
+});
+
+module.exports = router;
