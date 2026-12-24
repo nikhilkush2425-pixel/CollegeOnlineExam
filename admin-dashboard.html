@@ -704,7 +704,7 @@ async function displayRecentResults() {
 
     try {
 
-        const response = await fetch("http://localhost:5000/api/results");
+        const response = await fetch("https://collegeonlineexam-production.up.railway.app/api/results");
         const result = await response.json();
 
         if (!response.ok || !result.success) {
@@ -754,7 +754,7 @@ async function displayRecentStudents() {
     const tbody = document.getElementById("recentStudentsBody");
 
     try {
-        const response = await fetch("http://localhost:5000/api/students");
+        const response = await fetch("https://collegeonlineexam-production.up.railway.app/api/students");
         const result = await response.json();
 
         if (!response.ok || !result.success) {

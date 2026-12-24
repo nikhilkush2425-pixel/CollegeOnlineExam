@@ -326,7 +326,7 @@ loadCollegeSettings();
 // EXAM VARIABLES
 // =================================
 
-const API_URL = "http://localhost:5000/api/questions";
+const API_URL = "https://collegeonlineexam-production.up.railway.app/api/questions";
 
 let selectedExam = null;
 let questions = [];
@@ -769,7 +769,7 @@ async function finishExam() {
         }));
 
         const response = await fetch(
-            "http://localhost:5000/api/results",
+            "https://collegeonlineexam-production.up.railway.app/api/results",
             {
                 method: "POST",
                 headers: {

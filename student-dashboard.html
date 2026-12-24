@@ -420,7 +420,7 @@ async function getExams() {
         }
 
         const response = await fetch(
-            "http://localhost:5000/api/exams",
+            "https://collegeonlineexam-production.up.railway.app/api/exams",
             {
                 method: "GET",
                 headers: {
@@ -552,7 +552,7 @@ async function displayPerformanceAnalytics() {
 const token = localStorage.getItem("studentToken");
 
 const response = await fetch(
-    "http://localhost:5000/api/results",
+    "https://collegeonlineexam-production.up.railway.app/api/results",
     {
         method: "GET",
         headers: {
