@@ -163,11 +163,15 @@ router.post("/login", async (req, res) => {
         );
 
         if (users.length === 0) {
-            return res.status(401).json({
-                success: false,
-                message: "Invalid email, password or role"
-            });
-        }
+    console.log("ADMIN DEBUG: USER NOT FOUND FOR EMAIL AND ROLE");
+
+    return res.status(401).json({
+        success: false,
+        message: "Invalid email, password or role"
+    });
+}
+
+console.log("ADMIN DEBUG: USER FOUND");
 
         const user = users[0];
 
@@ -175,7 +179,7 @@ router.post("/login", async (req, res) => {
             password,
             user.password
         );
-
+        console.log("ADMIN DEBUG: PASSWORD MATCH:", passwordMatch);
         if (!passwordMatch) {
             return res.status(401).json({
                 success: false,
