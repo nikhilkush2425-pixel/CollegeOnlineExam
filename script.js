@@ -43,7 +43,7 @@ loginForm.addEventListener("submit", async function(event) {
     try {
 
         const response = await fetch(
-            "https://collegeonlineexam-production.up.railway.app/api/auth/login",
+            "https://collegeonlineexam-production-008c5880.up.railway.app/api/auth/login",
             {
                 method: "POST",
                 headers: {
